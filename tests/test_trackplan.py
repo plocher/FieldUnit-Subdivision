@@ -14,6 +14,7 @@ import json
 import shlex
 import unittest
 from collections import Counter
+from dataclasses import replace
 
 from tools import layout_model
 from tools.layout_compiler import emit, seams
@@ -877,6 +878,24 @@ class SPCoastTrackplan(unittest.TestCase):
     def ix(self, name):
         return self.model["interlockings"][name]
 
+    def test_with_the_kind_its_symbol_will_state_each_pca9685_carries_only_what_suits_its_board(self):
+        """Issue #159: the corpus predates Kind on the two PCA9685 symbols. Stated as the library will state it (SERVO on
+        Driver-I2C-PCA9685-Servo, PWM on Driver-I2C-PCA9685-PWM), Sargent's 0x27 carries switch 1's motor and a
+        semaphore's servo encoder (ARM), 0x26 the lamps of its masts behind encoders, and nothing is on the wrong board;
+        Kind is written beside IC."""
+        kinds = {"Railroad-HardwareIO:Driver-I2C-PCA9685-Servo": "SERVO", "Railroad-HardwareIO:Driver-I2C-PCA9685-PWM": "PWM"}
+        src = self.sm.source
+        syms = [replace(s, fields={**s.fields, "Kind": kinds[s.lib_id]}) if s.lib_id in kinds else s for s in src.symbols.values()]
+        sm = seams.resolve(from_symbols(syms, src.nets))
+        self.assertEqual([str(d) for d in sm.report.by_code("driver.flavor") + sm.report.by_code("driver.kind")], [])
+        drivers = emit.emit(sm)["layout"]["processors"]["Sargent"]["drivers"]
+        self.assertEqual({a: drivers[a]["given"] for a in ("0x26", "0x27")},
+                         {"0x26": {"IC": "PCA9685", "Kind": "PWM"}, "0x27": {"IC": "PCA9685", "Kind": "SERVO"}})
+        wired = {(kinds[src.symbols[p.ref].lib_id], src.symbols[q.ref].role)                     # (board, what is on it)
+                 for net in src.nets for p in net.pins if src.symbols[p.ref].lib_id in kinds and p.pin != "IOBus"
+                 for q in net.others(p.ref) if src.symbols[q.ref].role in ("DEVICE", "ENCODER")}
+        self.assertEqual(wired, {("SERVO", "DEVICE"), ("SERVO", "ENCODER"), ("PWM", "ENCODER")})  # the check had something to check
+
     def test_every_mast_stands_on_one_signal_joint_and_has_its_control_point(self):
         masts = [(i, n, a) for i, ix in self.model["interlockings"].items() for n, a in ix.get("appliances", {}).items() if a["given"]["Appliance"] == "mast"]
         automatic = sorted((i, n) for i, n, a in masts if a["given"].get("Kind") in ("ABSOLUTE", "PERMISSIVE"))
@@ -1071,7 +1090,13 @@ class SPCoastTrackplan(unittest.TestCase):
         # selectors' choices go to station Watsonville, sent by column 14's CODE button. ADR 0017 decision 2: they are
         # bound to SouthCTC/0x50 and 0x51, the office unit's processor, so they are SouthCTC's devices, drawn on
         # Watsonville's panel sheet (relations.interlocking), and nothing says the sheet disagrees.
-        self.assertEqual(set(missing), {"mast.lever"})
+        # Issue #159 (2026-12-04): a PCA9685 states which board it is in Kind, SERVO or PWM, and the corpus drawing
+        # predates it, so Sargent's two boards, 0x26 and 0x27, report driver.kind until the corpus is refrozen past
+        # the Railroad edit that adds Kind. Nothing wired to either is on the wrong board.
+        self.assertEqual(set(missing), {"mast.lever", "driver.kind"})
+        self.assertEqual(sorted(d.text.split(":")[0] for d in self.sm.report.by_code("driver.kind")),
+                         ["driver PCA9685 0x26 on Sargent", "driver PCA9685 0x27 on Sargent"])
+        self.assertEqual(self.sm.report.by_code("driver.flavor"), [])
         # Schema 3.5.0: a binding states its direction from the device pin's type. A signal mast device's position pins are
         # passive, junctions and not boundaries (the owner, 2026-11-14), so the six bound to Gilroy's JMRI SIGNALMAST
         # drivers state none, and that is no finding.
@@ -1104,7 +1129,7 @@ class SPCoastTrackplan(unittest.TestCase):
         self.assertEqual(self.model["layout"]["ioEncodings"]["JMRI"]["given"]["JMRI.SignalSystem"], "SPTCO-1969")
         jmri_masts = {k: v["derived"]["jmriSignalSystem"] for k, v in self.model["layout"]["processors"]["Gilroy"]["drivers"].items() if v["given"].get("Kind") == "SIGNALMAST"}
         self.assertEqual(jmri_masts, {f"SIGNALMAST.{m}": "SPTCO-1969" for m in ["778NAB", "778NC", "778SAB", "778SC", "Gilroy.E", "Gilroy.W"]})
-        self.assertEqual(self.sm.report.counts(), {"error": 0, "warning": 0, "info": 7, "missing": 12})   # 130 before #80; 12 missing before mast.lever; 29 before the Corporal renumber; 26 before #145's ladders and the live drawing's one CODE
+        self.assertEqual(self.sm.report.counts(), {"error": 0, "warning": 0, "info": 7, "missing": 14})   # 12 before #159's driver.kind on Sargent's two PCA9685 boards; 130 before #80; 12 missing before mast.lever; 29 before the Corporal renumber; 26 before #145's ladders and the live drawing's one CODE
         self.assertEqual(sorted(d.entities[0] for d in self.sm.report.by_code("regime.limits")), [f"interlockings/{n}" for n in sorted(self.model["interlockings"])])
 
     def test_a_mast_states_its_kind_or_is_reported_missing(self):

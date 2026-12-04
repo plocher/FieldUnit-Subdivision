@@ -205,6 +205,13 @@
       "feature": "field/driver_encoded.feature#two sensors on one lever pin",
       "replacedBy": null
     },
+    "driver.flavor": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.4.0",
+      "feature": "field/driver_flavor.feature#a switch's motor on an LED PWM board",
+      "replacedBy": null
+    },
     "driver.ic": {
       "level": "missing",
       "lifecycle": "active",
@@ -216,7 +223,7 @@
       "level": "missing",
       "lifecycle": "active",
       "since": "0.4.0",
-      "feature": null,
+      "feature": "field/driver_flavor.feature#a PCA9685 that does not state which board it is",
       "replacedBy": null
     },
     "driver.serves": {

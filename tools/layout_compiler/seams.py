@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Optional
 
+from tools.layout_model.grammar import DRIVER_FLAVORS
 from tools.layout_model.reference import ENCODING_OF_IC, TRANSPORT_OF_ENCODING
 from tools.layout_model.report import Report
 
@@ -385,6 +386,7 @@ def resolve(source: Source) -> Seams:
     _houses(seams)
     _nodes(seams)
     _drivers(seams)
+    _driver_flavors(seams)
     _columns(seams)
     _devices(seams)
     from . import trackplan                                           # it builds on the seam helpers
@@ -687,6 +689,52 @@ def _drivers(sm: Seams) -> None:
                 used = [int(a.split(".")[1]) for a in n.bits if a.startswith(prefix)]
                 if used and declared is not None and max(used) > declared * 8:
                     sm.report.error("node.bytes.range", f"CMRInet Node {n.ua}: {prefix} bit {max(used)} used but {declared} byte(s) declared", source=loc(n.sym))
+
+
+def _is_servo(o: Symbol, pin: str) -> bool:
+    """Whether a device's or an encoder's pin takes a servo: a switch's motor M, or any pin whose capability is
+    ``position`` (an encoder's ARM)."""
+    return (o.get("Appliance") == "switch" and pin == "M") or o.get(f"Pin.{pin}") == "position"
+
+
+def _driver_flavors(sm: Seams) -> None:
+    """A chip built as several boards states which in its Kind, and what is wired to it must suit that board (issue
+    #159; the owner, 2026-12-04: a model check, the generator's and the factory's only a backup). A PCA9685 is ``SERVO``
+    or ``PWM`` (``grammar.DRIVER_FLAVORS``): no Kind is ``driver.kind`` at missing, the board is not stated yet; any
+    other Kind, a pin whose capability is not the board's, a servo (a switch's M, a ``position`` pin) on a board that is
+    not the ``position`` one, and anything else on a board that is not the other, are ``driver.flavor``. The check reads
+    every wire from the board's pins to a device or an encoder, so it holds for a mast's lamps behind encoders too."""
+    for p in sm.processors.values():
+        for d in p.drivers.values():
+            flavors = DRIVER_FLAVORS.get(d.ic)
+            if not flavors:
+                continue
+            at = loc(d.sym)
+            if not d.kind:
+                sm.report.missing("driver.kind", f"driver {d.ic} {d.address} on {p.name}: no Kind, {' or '.join(flavors)}; which board it is is not stated", source=at)
+                continue
+            cap = flavors.get(d.kind)
+            if cap is None:
+                sm.report.error("driver.flavor", f"driver {d.ic} {d.address} on {p.name}: Kind {d.kind!r}; a {d.ic} is one of {', '.join(flavors)}", source=at)
+                continue
+            servo_board = next((k for k, c in flavors.items() if c == "position"), None)
+            other_board = next((k for k, c in flavors.items() if c != "position"), None)
+            for s in d.syms:
+                for pin, net in sorted(sm.source.pins_of(s.ref).items()):
+                    if pin == "IOBus":
+                        continue
+                    if s.get(f"Pin.{base(pin)}") not in ("", cap):
+                        sm.report.error("driver.flavor", f"driver {d.ic} {d.address} on {p.name}: Pin.{base(pin)} is {s.get(f'Pin.{base(pin)}')!r}, "
+                                        f"but every pin of a {d.kind} board is {cap}", source=loc(s, base(pin)))
+                    for q in net.others(s.ref):
+                        o = sm.source.symbols[q.ref]
+                        if o.role not in ("DEVICE", "PANEL", "ENCODER"):
+                            continue
+                        want = servo_board if _is_servo(o, base(q.pin)) else other_board
+                        if d.kind != want:
+                            what = "a servo" if want == servo_board else "a lamp or level output"
+                            sm.report.error("driver.flavor", f"driver {d.ic} {d.address} on {p.name}: {what} ({loc(o, base(q.pin))}) on pin {base(pin)} "
+                                            f"of a {d.kind} board; it takes a {want} board", source=loc(s, base(pin)))
 
 
 def _one_turnout(sm: Seams, first: Driver, second: Driver) -> bool:
