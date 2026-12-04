@@ -1,3 +1,5 @@
+# 2026-12-04: ADR0018 is NOT APPROVED.  Issue #160 takes on the approved parts.
+
 # 0018. Devices serve an appliance by Name; outputs fan out, inputs have one source
 
 - Status: **proposed 2026-11-14, rewritten 2026-11-15**. The ask: rule on the nine decisions below. Each has a
