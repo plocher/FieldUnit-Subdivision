@@ -240,6 +240,27 @@
       "feature": null,
       "replacedBy": null
     },
+    "encoder.address": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.4.0",
+      "feature": "field/encoder.feature#a pixel encoder that states no Address",
+      "replacedBy": null
+    },
+    "encoder.serves": {
+      "level": "missing",
+      "lifecycle": "active",
+      "since": "0.4.0",
+      "feature": "field/encoder.feature#an encoder wired to no device",
+      "replacedBy": null
+    },
+    "encoder.serves.two": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.4.0",
+      "feature": "field/encoder.feature#an encoder wired to two heads",
+      "replacedBy": null
+    },
     "encoding.kind": {
       "level": "error",
       "lifecycle": "active",
@@ -357,6 +378,13 @@
       "lifecycle": "active",
       "since": "0.4.0",
       "feature": "field/device_train_order.feature#a head wired to two faces",
+      "replacedBy": null
+    },
+    "head.part": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.4.0",
+      "feature": "field/device_mast_head.feature#a head wired to a pin beyond the letters its mast's Name states",
       "replacedBy": null
     },
     "house.codeline": {

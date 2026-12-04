@@ -62,6 +62,7 @@ Every wire in the seam drawing is one of four kinds, and a pin's name says which
 | `Driver-*` (I2C, GPIO, JMRI, CMRInet bits) | `IOBus` | the device pins | Role `IODRIVER`;<br>`IC` names the chip or the encoding kind;<br>a CMRInet bit: IC `CMRI`, Kind `IB` or `OB`, Bit |
 | `Driver-CMRInet-Node` | `Transport` | `IOBus` | Role `IODRIVER`,<br>IC `CMRI`, Kind `NODE`;<br>NodeType, Address (the UA),<br>InputBytes, OutputBytes[^cmri-kind] |
 | `Device-Head-*` | `IND` from a position pin (A, B, C) of its field mast device; `APP` to its encoders | nothing | Role `DEVICE`, Appliance `head`;<br>Style the head model, fixed per symbol; no Name, no Head letter (§3.7)[^heads] |
+| `Encoder-*` (`RYG`, `RGB`, `3MUX2A`, `SERVO`, `PIXEL_RGB`, ...) | `APP` from its head's `APP`; its hardware pins from driver pins, or `CHAIN` on a pixel chain | nothing | Role `ENCODER`, Kind the hardware it makes; no Name: written as a row of its unit's `encoders` with its head's identity and its bindings (§3.7; issue #160) |
 | `PanelColumn`, panel devices, `Driver-I2C-MAX7313` | `IOBus` on the panel bus | | |
 
 Every unit sheet potentially exposes four ports to the Office Sheet at the top level: 
@@ -185,19 +186,28 @@ worklist's (`docs/review/signal-symbols-worklist.md`, "The chain and its seams",
   with #62.
 - The field mast device (`Appliance mast`, Name the trackplan mast's) has one passive pin per head position, `A`,
   `B`, `C` top down (`Device-Mast-Single`, `-Double`, `-Triple`, the dwarf forms).
-- A head device (`Appliance head`) is anonymous: no Name, no Head letter. Its `IND` wire to a mast pin is its
-  position (`relations.mast`, `relations.position`; a head on a train order mast's face pin states `relations.face`
-  instead); its railroad letter, the mast's letter for that pin, is derived (`derived.letter`), never stated on the
-  head. The mast's `derived.positions` is keyed by the pin and carries each pin's `letter` and what it `presents`: the
-  pin is the physical fact every seam uses, the letter the name, and keyed by the pin A never means pin A on one mast
-  and head A on another. Its Style is its model and the index into the head model table, reference data
+- A head device (`Appliance head`) is anonymous: no Name, no Head letter typed on it. It is a part device,
+  identified by the appliance it serves and the part (ADR 0018 decisions 1, 2 and 5, approved in issue #160 on
+  2026-12-04; schema 3.6.0): `relations.appliance` the mast, `relations.part` the head letter. The tap stays in the
+  drawing: the importer reads the head letter from the mast pin its `IND` wire reaches, the k-th pin the k-th letter
+  the mast's Name states (`774NC`'s pin A is head C; a pin beyond the letters is `head.part`, an import error). A
+  head on a train order mast's face pin is that face (`relations.part` the face). Its position top down is derived
+  from the order of the letters (`derived.position`). The mast's `derived.positions` keeps its shape: keyed by the
+  pin, each with its `letter` and what it `presents`, so a reader of positions does not change. Its Style is its model and the index into the head model table, reference data
   (`tools/layout_model/reference.py`, `head_model`): `derived.presents` is the table's head words, the subset of the
   indication list plus DARK the head can show. The right-hand side of the table (lamps, arm positions) is the encoder's
   instruction; no colour or position word crosses a seam. A Style with no row is `head.model` at missing.
 - Any number of heads may share a position (the owner, 2026-11-09): a fascia repeater, a head upgrade with both in
   service. The position presents what any of them presents; two heads on one pin presenting different words are
   `head.position` at info, never an error. The same one seam down: a head's `APP` may feed any number of encoders,
-  each presenting what its Kind can (#81); the importer refuses none.
+  each presenting what its Kind can (#81); the importer refuses none. An INDICATION is an output (ADR 0018 decision
+  3): any number of consumers; an input has one source for each part, function and origin (`input.sources`).
+- An encoder (Role `ENCODER`; issue #160, schema 3.6.0) is a row of its own, in the `encoders` of the unit whose
+  `devices` hold the device its `APP` wire reaches: `given` its `Kind` and settings; `relations.appliance` and
+  `relations.part` that device's identity; `relations.bindings` one entry for each hardware pin wired to a driver
+  pin, in a device binding's form. A pixel encoder's `CHAIN` binding names the GPIO pixel pin the chain reaches and
+  `chainAddress`, the lamp's `Address` on the chain as drawn. An encoder wired to no device is `encoder.serves` at
+  missing, to two `encoder.serves.two` at error.
 - The match: a mast's demand is within what its positions present. A mast with no field mast device, or whose device
   has no head wired, is `mast.device` at missing. On a one-position mast a demanded word the position does not present
   is `mast.presents` at info; a mast with several positions is matched through the policy table (`reference.policy`),

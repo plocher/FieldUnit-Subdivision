@@ -1,4 +1,4 @@
-"""The seam and trackplan facts as the Layout Data Model File, schema ``layout-model/v3.5.0`` (ADR 0008 rev 4, ADR 0010,
+"""The seam and trackplan facts as the Layout Data Model File, schema ``layout-model/v3.6.0`` (ADR 0008 rev 4, ADR 0010,
 ADR 0011).
 
 The KiCad importer writes two of the three maps (ADR 0011 §2): ``given``, what the person stated as fields, as drawn,
@@ -23,7 +23,7 @@ from .seams import Seams, token_field
 from .source import Symbol
 from .seams import loc as seams_loc
 
-SCHEMA = "layout-model/v3.5.0"                    # 3.4.0 resolves the reference data per entity (#134); 3.5.0 states each binding's pin number, direction and sense
+SCHEMA = "layout-model/v3.6.0"                    # 3.5.0 states each binding's pin number, direction and sense; 3.6.0 a part device's appliance and part, and the encoders (#160)
 WRITER = {"name": "layout_compiler", "version": "0.4.0"}
 FACING = ("mast", "train_order")                  # the appliances whose glyph turn the file states (the owner, 2026-11-08)
 
@@ -58,11 +58,16 @@ def _source(project: Optional[Path]) -> dict[str, Any]:
     return _clean({"path": path, "describe": _git(["describe", "--always", "--dirty"], project.parent)})
 
 
+def _number(text: Optional[str]):
+    return int(text) if text and text.isdigit() else text
+
+
 def _binding(b) -> dict[str, Any]:
     """One wire to a driver pin (schema 3.5.0): its route, the driver pin's number (an integer when it is one), the
-    direction when the device pin's type states one, and the sense of a boolean pin."""
-    number = int(b.number) if b.number.isdigit() else b.number
-    return {k: v for k, v in (("route", b.route), ("pinNumber", number), ("direction", b.direction), ("sense", b.sense)) if v not in (None, "")}
+    direction when the device pin's type states one, and the sense of a boolean pin; a pixel encoder's chain binding
+    its ``chainAddress`` (schema 3.6.0, an integer when it is one)."""
+    return {k: v for k, v in (("route", b.route), ("pinNumber", _number(b.number)), ("direction", b.direction), ("sense", b.sense),
+                              ("chainAddress", _number(b.chain_address))) if v not in (None, "")}
 
 
 def _bindings(bindings) -> dict[str, Any]:
@@ -74,7 +79,9 @@ def _bindings(bindings) -> dict[str, Any]:
 
 
 def _device(d) -> dict:
-    return _entity(d.given, {"column": d.column, "interlocking": d.interlocking, "mast": d.mast, "position": d.position, "face": d.face,
+    """A device row, and an encoder's in the same form (schema 3.6.0): a part device states the appliance it serves and
+    the part."""
+    return _entity(d.given, {"column": d.column, "interlocking": d.interlocking, "appliance": d.served, "part": d.part,
                              "bindings": _bindings(d.bindings)})
 
 
@@ -113,6 +120,8 @@ def sources(sm: Seams) -> dict[str, Symbol]:
             out[f"{base}/houses/{cp}"] = h.sym
         for i, d in enumerate(ix.devices):
             out[f"{base}/devices/{i}"] = d.sym
+        for i, d in enumerate(ix.encoders):
+            out[f"{base}/encoders/{i}"] = d.sym
         for rel, s in (plans[ix.name].sources.items() if ix.name in plans else ()):
             out[f"{base}/{rel}"] = s
     for ou in sm.office_units.values():
@@ -122,6 +131,8 @@ def sources(sm: Seams) -> dict[str, Symbol]:
             out[f"{base}/columns/{c.number}"] = c.sym
         for i, d in enumerate(ou.devices):
             out[f"{base}/devices/{i}"] = d.sym
+        for i, d in enumerate(ou.encoders):
+            out[f"{base}/encoders/{i}"] = d.sym
     for t in sm.transports.values():                                 # an entity drawn several times: its first placement
         if t.instances:
             out[f"layout/transports/{t.name}"] = next(iter(t.instances.values()))
@@ -185,12 +196,14 @@ def facts(sm: Seams, geometry: Optional[Geometry] = None) -> dict[str, Any]:
                          appliances=plans[ix.name].appliances if ix.name in plans else None,
                          track=plans[ix.name].track if ix.name in plans else None,
                          devices=[_device(d) for d in ix.devices],
+                         encoders=[_device(d) for d in ix.encoders],
                          geometry=geometry.interlockings.get(ix.name) if geometry else None)
         for ix in sm.interlockings.values()}
     office_units = {
         ou.name: _entity(ou.given, {"processor": ou.processor},
                          columns={c.number: _entity(c.given, {"interlocking": c.folder}) for c in ou.columns.values()},
-                         devices=[_device(d) for d in ou.devices])
+                         devices=[_device(d) for d in ou.devices],
+                         encoders=[_device(d) for d in ou.encoders])
         for ou in sm.office_units.values()}
 
     provenance: dict[str, Any] = {"sourceType": "KiCad", "writer": dict(WRITER),

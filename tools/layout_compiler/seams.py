@@ -18,7 +18,7 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Optional
 
-from tools.layout_model.grammar import DRIVER_FLAVORS
+from tools.layout_model.grammar import DRIVER_FLAVORS, mast_atoms
 from tools.layout_model.reference import ENCODING_OF_IC, TRANSPORT_OF_ENCODING
 from tools.layout_model.report import Report
 
@@ -119,6 +119,7 @@ class Interlocking:
     codeline: Optional[str] = None
     houses: dict[str, House] = field(default_factory=dict)
     devices: list["Device"] = field(default_factory=list)
+    encoders: list["Device"] = field(default_factory=list)            # Role ENCODER: rows in a device row's form, beside the devices they serve (#160)
 
 
 @dataclass
@@ -150,17 +151,20 @@ class OfficeUnit:
     processor: Optional[str] = None
     columns: dict[str, Column] = field(default_factory=dict)
     devices: list["Device"] = field(default_factory=list)
+    encoders: list["Device"] = field(default_factory=list)            # Role ENCODER (#160)
 
 
 @dataclass
 class Binding:
     """A device pin's wire to a driver pin, with the facts the drawing states about it: the driver pin's number on its
-    symbol, the direction from the device pin's electrical type, and the sense, asserted low or high."""
+    symbol, the direction from the device pin's electrical type, and the sense, asserted low or high. A pixel encoder's
+    ``CHAIN`` binding states the lamp's address on the chain instead of a sense (issue #160)."""
     function: str
     route: str
     number: str = ""                                                  # the driver pin's number, as its symbol states it
     direction: Optional[str] = None                                   # "output": the logic drives the device pin; "input": it reads it
     sense: Optional[str] = None                                       # a boolean pin's asserted level: its drawn mark, flipped by Invert
+    chain_address: Optional[str] = None                               # a pixel encoder's Address on the chain its CHAIN reaches
 
 
 # A device pin's KiCad electrical type, as the direction of its binding from the logic's side (ADR 0017 decision 3). At
@@ -207,9 +211,8 @@ class Device:
     given: dict[str, str] = field(default_factory=dict)              # its Name included: a row has no identity
     column: Optional[str] = None                                      # relation: the OfficeUnit-qualified column
     interlocking: Optional[str] = None                                # relation: the folder, for a device in no column (D6)
-    mast: Optional[str] = None                                        # relation: a head's or a train order lever's IND wire to its field mast device
-    face: Optional[str] = None                                        # relation: the train order mast pin that wire reaches, the face (the owner, 2026-11-08)
-    position: Optional[str] = None                                    # relation: the signal mast pin that wire reaches, the head's position A, B, C (#80)
+    served: Optional[str] = None                                      # relation ``appliance``: the appliance a part device serves, qualified (issue #160)
+    part: Optional[str] = None                                        # relation ``part``: the part of it, a head letter or a train order face (issue #160)
     bindings: list[Binding] = field(default_factory=list)
 
 
@@ -389,6 +392,7 @@ def resolve(source: Source) -> Seams:
     _driver_flavors(seams)
     _columns(seams)
     _devices(seams)
+    _encoders(seams)
     from . import trackplan                                           # it builds on the seam helpers
     seams.trackplan = trackplan.read(seams)
     return seams
@@ -752,19 +756,33 @@ def _anonymous(o: Symbol) -> bool:
     return o.get("Appliance") == "head" or (o.get("Appliance") == "lever" and "train_order" in styles_of(o))
 
 
+def _part_of(m: Symbol, pin: str) -> Optional[str]:
+    """The part a tap pin of a field mast device names (ADR 0018 decisions 2 and 5, approved in issue #160): a train
+    order mast's face pin is the face; a signal mast's k-th position pin, A, B, C top down, is the k-th head letter its
+    Name states (``774NC``'s pin A is head C). None for a pin beyond the letters, or a Name that states none."""
+    if m.get("Appliance") == "train_order_mast":
+        return pin
+    atoms = mast_atoms(key_of(m))
+    k = ord(pin) - ord("A") if len(pin) == 1 and pin.isupper() else -1
+    return atoms[2][k] if atoms is not None and 0 <= k < len(atoms[2]) else None
+
+
 def _anonymous_served(sm: Seams, o: Symbol) -> Optional[str]:
-    """The name a nameless head or train order lever serves under: its mast's name and the mast pin its IND wire reaches,
-    ``Gilroy.E`` (the owner, 2026-11-10: the key carries the facts the wires state; #80's head position = mast pin,
-    applied to the lever too). One mast pin reached, or nothing: two is the device's own finding (``_mast_on_ind``)."""
+    """The name a nameless head or train order lever serves under: its mast's name and the part the mast pin its IND
+    wire reaches names, ``Gilroy.E``, ``778NAB.A`` (the owner, 2026-11-10: the key carries the facts the wires state;
+    ADR 0018 decision 5: a head is named for the head it is). One mast pin reached, or nothing: two is the device's own
+    finding (``_mast_on_ind``); a pin that names no part is the head's (``head.part``)."""
     if not _anonymous(o):
         return None
     ind = sm.source.net_of(o.ref, "IND")
-    under = {(key_of(sm.source.symbols[p.ref]), base(p.pin)) for p in ind.others(o.ref)
+    under = {(p.ref, base(p.pin)) for p in ind.others(o.ref)
              if sm.source.symbols[p.ref].role == "DEVICE" and sm.source.symbols[p.ref].get("Appliance") in ("mast", "train_order_mast")} if ind else set()
     if len(under) != 1:
         return None
-    mast, pin = next(iter(under))
-    return f"{mast}.{pin}" if mast else None
+    ref, pin = next(iter(under))
+    m = sm.source.symbols[ref]
+    part = _part_of(m, pin)
+    return f"{key_of(m)}.{part}" if key_of(m) and part else None
 
 
 def _function_pins(o: Symbol) -> set[str]:
@@ -993,20 +1011,20 @@ def _file_office(sm: Seams, s: Symbol, dev: Device, ou: OfficeUnit, col_net: Opt
 
 
 def _file_field(sm: Seams, s: Symbol, dev: Device, ix: Interlocking, at: str) -> None:
-    """A field device: a head's IND wire reaches a position pin of its mast, or a train order mast's face pin (#80; the
-    owner, 2026-11-03, 2026-11-08); a fascia train order lever serves the face its IND wire reaches."""
-    if dev.appliance == "head":
-        m, pin = _mast_on_ind(sm, s, at)
+    """A field device. A part device is identified by the appliance it serves and the part (ADR 0018 decisions 1, 2
+    and 5, approved in issue #160): a head's IND wire reaches a position pin of its signal mast device, and the head is
+    the head letter that pin names (``_part_of``), or a train order mast's face pin, and it is that face; a fascia train
+    order lever is the face its IND wire reaches. The taps stay in the drawing; nobody types the part. A head on a pin
+    beyond the letters its mast's Name states is ``head.part`` at error: it names no head of that mast."""
+    if dev.appliance == "head" or (dev.appliance == "lever" and "train_order" in dev.styles):
+        m, pin = _mast_on_ind(sm, s, at, lever=dev.appliance == "lever")
         if m is not None:
-            dev.mast = qualify(device_name(m, sm.report) or "", ix.name)
-            if m.get("Appliance") == "train_order_mast":
-                dev.face = pin
-            else:
-                dev.position = pin
-    elif dev.appliance == "lever" and "train_order" in dev.styles:
-        m, dev.face = _mast_on_ind(sm, s, at, lever=True)
-        if m is not None:
-            dev.mast = qualify(device_name(m, sm.report) or "", ix.name)
+            dev.served = qualify(device_name(m, sm.report) or "", ix.name)
+            dev.part = _part_of(m, pin)
+            if dev.part is None and (atoms := mast_atoms(key_of(m))) is not None:
+                sm.report.error("head.part", f"head device {s.lib_id.split(':')[1]}: its IND reaches pin {pin} of mast device {key_of(m)!r}, "
+                                f"whose Name states head{'s' * (len(atoms[2]) > 1)} {', '.join(atoms[2])}; the pin names no head of that mast "
+                                "(ADR 0003 rule 7)", source=at)
     ix.devices.append(dev)
 
 
@@ -1085,3 +1103,83 @@ def _devices(sm: Seams) -> None:
             _file_office(sm, s, dev, ou, col_net, col, at)
         else:
             sm.report.error("device.interlocking", f"{what}: no binding, no column, and no Interlocking or OfficeUnit on its sheet or above", source=at)
+
+
+def _office_scope(sm: Seams, ou: OfficeUnit, dev: Device) -> Optional[str]:
+    """The interlocking a desk device's Name is read in, as the reference derivation reads it: its column's (the folder,
+    or the interlocking of the house its CP Name names), else its own ``interlocking``."""
+    if dev.column:
+        c = ou.columns.get(dev.column.partition(":")[2])
+        if c is not None:
+            if c.folder:
+                return c.folder
+            houses = [ix.name for ix in sm.interlockings.values() if c.given.get("CP Name") in ix.houses]
+            if len(houses) == 1:
+                return houses[0]
+    return dev.interlocking
+
+
+def _encoders(sm: Seams) -> None:
+    """An encoder (Role ENCODER: ``RYG``, ``RGB``, ``3MUX2A``, ``SERVO``, ``PIXEL_RGB``, ...) is a row of its own in a
+    device row's form, in the ``encoders`` of the unit whose ``devices`` hold the device its ``APP`` wire reaches (issue
+    #160; the owner agreed 2026-12-04; its Role picks the collection, three-maps D1, so no Role is written). It is a
+    logic block that turns the head word it is handed into pin behaviour; its ``given`` is its ``Kind`` and settings,
+    its identity the device's (``relations.appliance`` and ``relations.part``: the mast and the head letter,
+    the board and the face, or for a named device its Name, qualified), and its ``relations.bindings`` one entry for each
+    hardware pin wired to a driver pin, in a device binding's form (route, driver pin number, direction from the encoder
+    pin's type, sense on a boolean pin). A pixel encoder's ``CHAIN`` is a passive pin: its binding names the GPIO pixel
+    pin the chain reaches and ``chainAddress``, the lamp's ``Address`` on that chain, as drawn; it has no direction and
+    no sense. An INDICATION is an output (ADR 0018 decision 3): a head may have any number of encoders, each a consumer.
+    An encoder whose ``APP`` reaches no device is ``encoder.serves`` at missing, and is not written: it has no identity;
+    one that reaches two devices is ``encoder.serves.two`` at error. A pixel encoder with no ``Address`` is
+    ``encoder.address`` at missing."""
+    filed: dict[str, tuple[Device, list[Device], Optional[str]]] = {}     # device symbol -> its row, its unit's encoders, its Name's scope
+    for ix in sm.interlockings.values():
+        for d in ix.devices:
+            filed[d.sym.ref] = (d, ix.encoders, ix.name)
+    for ou in sm.office_units.values():
+        for d in ou.devices:
+            filed[d.sym.ref] = (d, ou.encoders, _office_scope(sm, ou, d))
+    for s in sm.source.where("ENCODER"):
+        at = loc(s)
+        app = sm.source.net_of(s.ref, "APP")
+        served = sorted({p.ref for p in app.others(s.ref) if sm.source.symbols[p.ref].role in ("DEVICE", "PANEL")} if app else set())
+        if not served:
+            sm.report.missing("encoder.serves", f"encoder {s.kind or 'of no Kind'}: its APP is wired to no device; it serves nothing and is not written", source=at)
+            continue
+        if len(served) > 1:
+            sm.report.error("encoder.serves.two", f"encoder {s.kind}: its APP reaches {len(served)} devices "
+                            f"({', '.join(loc(sm.source.symbols[r]) for r in served)}); an encoder serves one", source=at)
+            continue
+        if served[0] not in filed:                                     # the device was not written; its own finding says why
+            continue
+        dev, rows, scope = filed[served[0]]
+        enc = Device(s, "", [], given=given_of(s, keyed=False))
+        if dev.served:                                                 # a part device: the same identity (ADR 0018 decision 1)
+            enc.served, enc.part = dev.served, dev.part
+        elif dev.given.get("Name") and scope:
+            enc.served = qualify(dev.given["Name"], scope)
+        inverted = {x.strip() for x in s.get("Invert").split(",") if x.strip()}
+        for pin, net in sorted(sm.source.pins_of(s.ref).items()):
+            if pin == "APP":
+                continue
+            own = next((q for q in net.pins if q.ref == s.ref and q.pin == pin), None)
+            pintype = (own.pintype if own else "").split("+")[0]
+            for p in net.others(s.ref):
+                hit = _driver_route(sm, p)
+                if not hit:
+                    continue
+                direction = DIRECTION_OF_PINTYPE.get(pintype)
+                if direction is None and pintype != JUNCTION:
+                    sm.report.missing("binding.direction", f"encoder {s.kind}: pin {base(pin)} is typed {pintype or 'nothing'}, so its binding to "
+                                      f"{hit[1]} states no direction", source=loc(s, base(pin)))
+                sense = None if pintype == JUNCTION else _sense(s, pin, inverted)
+                chain = None
+                if base(pin) == "CHAIN":
+                    chain = s.get("Address") or None
+                    if chain is None:
+                        sm.report.missing("encoder.address", f"encoder {s.kind}: no Address; its lamp's place on the chain at {hit[1]} is not stated",
+                                          source=at)
+                enc.bindings.append(Binding(base(pin), hit[1], p.number, direction, sense, chain))
+        enc.bindings.sort(key=lambda b: (b.function, b.route))
+        rows.append(enc)

@@ -195,7 +195,14 @@
       "level": "info",
       "lifecycle": "active",
       "since": "0.1.0",
-      "feature": "physical/field/device_mast_head.feature#two heads on one mast pin with different indication sets are reported as information",
+      "feature": "physical/field/device_mast_head.feature#two heads that name one letter with different indication sets are reported as information",
+      "replacedBy": null
+    },
+    "input.sources": {
+      "level": "error",
+      "lifecycle": "active",
+      "since": "0.1.0",
+      "feature": "physical/field/device_input.feature#two fascia levers read one input of a switch",
       "replacedBy": null
     },
     "joint.loop": {
@@ -307,7 +314,7 @@
       "level": "error",
       "lifecycle": "active",
       "since": "0.1.0",
-      "feature": "physical/field/device_mast_head.feature#a head wired to a position the mast's heads do not letter",
+      "feature": "physical/field/device_mast_head.feature#a head device names a head the mast does not state",
       "replacedBy": null
     },
     "mast.joint": {
