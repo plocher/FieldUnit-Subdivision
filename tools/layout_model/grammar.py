@@ -24,6 +24,11 @@ HAND = UNPOWERED - LOCKED                          # worked by hand with no leve
 DERAIL = "derail"
 LADDER = "LADDER"                                  # a ladder marker's Kind, a POLICY on its start leg (issue #145)
 SELECTOR = "selector"                              # the device that serves a ladder by its Name, a knob's ordered choices (issue #145)
+# A driver chip that is built as one of several boards states which in its Kind, and every function pin of a board is
+# of one capability (issue #159; the owner, 2026-12-04): a PCA9685 is a servo driver (SERVO, position pins) or an LED
+# PWM driver (PWM, level pins). By IC, then Kind, that capability. The symbol lint checks a library's pin contract
+# against it; the KiCad importer checks what is wired to the board.
+DRIVER_FLAVORS = {"PCA9685": {"SERVO": "position", "PWM": "level"}}
 LEVER = re.compile(r"^\d+")
 MAST_NAME = re.compile(r"^(0?[1-9]\d{0,3}[LRNSEW])([A-Z]+)$")
 GANG = re.compile(r"(?<=\d)[A-Z]$")

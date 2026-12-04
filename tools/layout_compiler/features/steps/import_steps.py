@@ -392,3 +392,23 @@ def binding_facts_no_sense(context, ref, pin, route, number, direction):
 def device_given(context, ref, field, value):
     got = _device_row(context, ref).get("given", {}).get(field)
     assert got == value, f"{ref}: {field} is {got!r}, not {value!r}"
+
+
+# ----------------------------------------------------------------------- a driver's board (issue #159)
+
+def _driver_given(context, key: str, name: str) -> dict:
+    drivers = context.model["layout"]["processors"][name].get("drivers", {})
+    assert key in drivers, f"{name}: no driver {key}; drivers: {sorted(drivers)}"
+    return drivers[key].get("given", {})
+
+
+@then('the driver "{key}" on "{name}" is written with {field} "{value}"')
+def driver_given(context, key, name, field, value):
+    got = _driver_given(context, key, name).get(field)
+    assert got == value, f"{key} on {name}: {field} is {got!r}, not {value!r}"
+
+
+@then('the driver "{key}" on "{name}" is written with no {field}')
+def driver_not_given(context, key, name, field):
+    got = _driver_given(context, key, name)
+    assert field not in got, f"{key} on {name}: {field} is {got[field]!r}"

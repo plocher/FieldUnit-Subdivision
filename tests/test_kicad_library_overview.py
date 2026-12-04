@@ -833,6 +833,25 @@ class LintMessagesTests(unittest.TestCase):
         self.assertIn("Control", overview.CONTRACT_FIELDS)
         self.assertIn("Indication", overview.CONTRACT_FIELDS)
 
+    def test_a_pca9685_states_which_board_it_is_in_kind_and_its_pins_agree(self):
+        """The owner (2026-12-04, issue #159): a PCA9685 is a servo driver, Kind SERVO with position pins, or an LED PWM
+        driver, Kind PWM with level pins; no Kind, another Kind, or a pin of the other board's capability is an error."""
+        from contract.lint_symbol_fields import lint_symbol
+
+        def board(cap, **props):
+            return {"properties": {"Role": "IODRIVER", "IC": "PCA9685", "Address": "", "Pin.A1": cap, "Pin.A2": cap, **props},
+                    "pins": [("A1", "1", "output"), ("A2", "2", "output"), ("IOBus", "17", "passive")],
+                    "units": {1: ["A1", "A2", "IOBus"]}, "locked": False, "value_autoplace": False}
+        self.assertEqual(lint_symbol("L", "Servo", board("position", Kind="SERVO", min_us="", max_us="")), [])
+        self.assertEqual(lint_symbol("L", "PWM", board("level", Kind="PWM", frequency_hz="")), [])
+        self.assertEqual(lint_symbol("L", "Bare", board("level")),
+                         [("error", "L:Bare: a PCA9685 states which board it is in Kind, one of SERVO, PWM; this has none")])
+        self.assertEqual(lint_symbol("L", "Led", board("level", Kind="LED")),
+                         [("error", "L:Led: a PCA9685 states which board it is in Kind, one of SERVO, PWM; this has LED")])
+        self.assertEqual(lint_symbol("L", "Mixed", board("level", Kind="SERVO")),
+                         [("error", "L:Mixed: Pin.A1 = 'level'; every pin of a PCA9685 of Kind SERVO is position"),
+                          ("error", "L:Mixed: Pin.A2 = 'level'; every pin of a PCA9685 of Kind SERVO is position")])
+
     def test_a_cmrinet_driver_states_what_it_is_in_kind(self):
         """The owner (2026-10-30): IC CMRI carries Kind NODE, IB or OB; a node attaches by Address, a bit by Bit."""
         from contract.lint_symbol_fields import lint_symbol

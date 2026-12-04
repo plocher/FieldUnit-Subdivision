@@ -59,7 +59,9 @@ Per symbol, by Role:
   meaning primary word plus electrical type, so a symbol whose pins mix them is multi-unit, with
   its units not interchangeable and its Value not autoplaced (the units mesh and show one name).
 - IODRIVER: IC present; Kind only to name a JMRI driver's object class (TURNOUT, SENSOR, SIGNALMAST, LIGHT) or what a
-  CMRInet driver is; IC CMRI requires Kind, one of NODE, IB, OB (owner, 2026-10-30); `Pin.*` per pin, primary word, electrical type input, output or
+  CMRInet driver is, or which board a chip built as several boards is; IC CMRI requires Kind, one of NODE, IB, OB (owner,
+  2026-10-30); IC PCA9685 requires Kind SERVO, every pin position, or PWM, every pin level (`grammar.DRIVER_FLAVORS`;
+  owner, 2026-12-04, issue #159); `Pin.*` per pin, primary word, electrical type input, output or
   bidirectional; the attachment's address field by bus kind (ADR 0005 S4): `Bit` for a CMRI bit, `Address` for a CMRI node, none for MQTT, `Address` otherwise. Warning (2026-10-18) when a unit's body (its largest
   rectangle) lacks the driver look: stroke 0.3048 solid 128/77/0 with background fill. The looks by
   Role are a convention for readers, never a fact: device = named box with its proxy glyph, cast =
@@ -86,7 +88,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from kicad_services.sch_text import blocks, library_symbols  # noqa: E402
-from tools.layout_model.grammar import REGIMES  # noqa: E402  (the switch words: one definition, shared with the derivation)
+from tools.layout_model.grammar import DRIVER_FLAVORS, REGIMES  # noqa: E402  (one definition each, shared with the derivation and the importer)
 
 LIBDIR = Path.home() / "Dropbox/KiCad/Railroad/symbols"
 LIBRARIES = ("Railroad-Trackplan", "Railroad-Office", "Railroad-Field", "Railroad-HardwareIO")
@@ -301,6 +303,15 @@ def lint_symbol(lib: str, name: str, sym: dict, bodies: dict[str, str] | None = 
                 want = "Address"                  # the node itself attaches by its UA (ADR 0009 §3.5)
         if want and want not in props:
             err(f"{want} missing on a bus device")
+        flavors = DRIVER_FLAVORS.get(props.get("IC", ""))
+        if flavors:                                                  # issue #159: which board a PCA9685 is, in Kind (owner, 2026-12-04)
+            cap = flavors.get(props.get("Kind", ""))
+            if cap is None:
+                err(f"a {props['IC']} states which board it is in Kind, one of {', '.join(flavors)}; this has {props.get('Kind') or 'none'}")
+            else:
+                for n, _, _ in function_pins:
+                    if pin_caps.get(base(n)) not in (None, cap):
+                        err(f"Pin.{base(n)} = {pin_caps[base(n)]!r}; every pin of a {props['IC']} of Kind {props['Kind']} is {cap}")
     if role == "IODRIVER":
         for unit, rect in sorted((bodies or {}).items()):
             if not all(mark in rect for mark in DRIVER_LOOK):
