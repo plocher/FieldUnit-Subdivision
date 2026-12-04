@@ -490,7 +490,8 @@ class SPCoastRelationTable(unittest.TestCase):
                        for e in self.model["interlockings"]["Gilroy"]["encoders"] if e["given"]["Kind"] == "PIXEL_RGB")
         self.assertEqual([c[0] for c in chain], [1, 2, 3, 4, 5, 6])
         self.assertEqual({e["relations"]["bindings"]["CHAIN"]["route"] for e in self.model["interlockings"]["Gilroy"]["encoders"]}, {"Gilroy/D2/D"})
-        self.assertEqual([e for _, e in encoders if e["given"]["Kind"] == "PIXEL_RGB" and set(e["relations"]["bindings"]["CHAIN"]) != {"route", "pinNumber", "chainAddress"}], [])
+        pixels = [e["relations"]["bindings"]["CHAIN"] for _, e in encoders if e["given"]["Kind"] == "PIXEL_RGB"]
+        self.assertEqual([b for b in pixels if set(b) != {"route", "pinNumber", "chainAddress", "direction"} or b["direction"] != "output"], [])
         for code in ("encoder.serves", "encoder.serves.two", "encoder.address", "input.sources", "device.output"):
             self.assertEqual(self.sm.report.by_code(code), [], code)
 

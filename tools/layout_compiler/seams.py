@@ -158,7 +158,7 @@ class OfficeUnit:
 class Binding:
     """A device pin's wire to a driver pin, with the facts the drawing states about it: the driver pin's number on its
     symbol, the direction from the device pin's electrical type, and the sense, asserted low or high. A pixel encoder's
-    ``CHAIN`` binding states the lamp's address on the chain instead of a sense (issue #160)."""
+    ``CHAIN`` binding states the lamp's address on the chain instead of a sense, and is always an output (issue #160)."""
     function: str
     route: str
     number: str = ""                                                  # the driver pin's number, as its symbol states it
@@ -1127,9 +1127,10 @@ def _encoders(sm: Seams) -> None:
     its identity the device's (``relations.appliance`` and ``relations.part``: the mast and the head letter,
     the board and the face, or for a named device its Name, qualified), and its ``relations.bindings`` one entry for each
     hardware pin wired to a driver pin, in a device binding's form (route, driver pin number, direction from the encoder
-    pin's type, sense on a boolean pin). A pixel encoder's ``CHAIN`` is a passive pin: its binding names the GPIO pixel
-    pin the chain reaches and ``chainAddress``, the lamp's ``Address`` on that chain, as drawn; it has no direction and
-    no sense. An INDICATION is an output (ADR 0018 decision 3): a head may have any number of encoders, each a consumer.
+    pin's type, sense on a boolean pin). A pixel encoder's ``CHAIN`` is a passive pin, a junction on the chain: its
+    binding names the GPIO pixel pin the chain reaches and ``chainAddress``, the lamp's ``Address`` on that chain, as
+    drawn. Its direction is output, stated and not read from the pin: the logic shifts the colours out and nothing
+    comes back (the owner, 2026-12-04: the pixel driver's D pin is an output). It has no sense. An INDICATION is an output (ADR 0018 decision 3): a head may have any number of encoders, each a consumer.
     An encoder whose ``APP`` reaches no device is ``encoder.serves`` at missing, and is not written: it has no identity;
     one that reaches two devices is ``encoder.serves.two`` at error. A pixel encoder with no ``Address`` is
     ``encoder.address`` at missing."""
@@ -1176,6 +1177,7 @@ def _encoders(sm: Seams) -> None:
                 sense = None if pintype == JUNCTION else _sense(s, pin, inverted)
                 chain = None
                 if base(pin) == "CHAIN":
+                    direction = "output"                               # a pixel chain is only driven, whatever the pin's type
                     chain = s.get("Address") or None
                     if chain is None:
                         sm.report.missing("encoder.address", f"encoder {s.kind}: no Address; its lamp's place on the chain at {hit[1]} is not stated",

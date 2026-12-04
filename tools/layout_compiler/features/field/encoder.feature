@@ -2,7 +2,7 @@ Feature: An encoder is a row of its own beside the head it serves
   An encoder is a logic block. It turns the head word its APP is handed into pin behaviour: three lamps, an RGB lamp, a 3:2 multiplexer, a servo arm, a pixel on a chain. (issue #160)
   Its row is in its unit's encoders, beside the devices. It states its Kind and settings, and the identity of the device whose APP its APP is wired to: the mast and the head letter.
   Each hardware pin wired to a driver pin is a binding, in the form a device binding has: route, driver pin number, direction from the encoder pin's type, sense on a boolean pin.
-  A pixel encoder's CHAIN is a passive pin on the chain. Its binding names the GPIO pixel pin the chain reaches and the lamp's Address on that chain, with no direction and no sense.
+  A pixel encoder's CHAIN is a passive pin on the chain. Its binding names the GPIO pixel pin the chain reaches and the lamp's Address on that chain. It is an output, because a pixel chain is only driven, and it has no sense.
   A head word is an output: a head may have any number of encoders, each a consumer.
 
   Background:

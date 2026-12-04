@@ -357,7 +357,7 @@ def encoder_binds_no_sense(context, ref, pin, route, number, direction):
 def encoder_chain(context, ref, address, route):
     got = _encoder(context, ref)["relations"]["bindings"]["CHAIN"]
     assert got.get("route") == route and got.get("chainAddress") == int(address), f"{ref}: CHAIN {got!r}"
-    assert "sense" not in got and "direction" not in got, f"{ref}: a chain binding states no sense and no direction: {got!r}"
+    assert "sense" not in got and got.get("direction") == "output", f"{ref}: a chain binding is an output and states no sense: {got!r}"
 
 
 @then('the encoder "{ref}" binds nothing')
