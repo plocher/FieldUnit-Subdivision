@@ -6614,6 +6614,7 @@
             "bindings": {
               "CHAIN": {
                 "chainAddress": 4,
+                "direction": "output",
                 "pinNumber": 1,
                 "route": "Gilroy/D2/D"
               }
@@ -6634,6 +6635,7 @@
             "bindings": {
               "CHAIN": {
                 "chainAddress": 5,
+                "direction": "output",
                 "pinNumber": 1,
                 "route": "Gilroy/D2/D"
               }
@@ -6654,6 +6656,7 @@
             "bindings": {
               "CHAIN": {
                 "chainAddress": 6,
+                "direction": "output",
                 "pinNumber": 1,
                 "route": "Gilroy/D2/D"
               }
@@ -6674,6 +6677,7 @@
             "bindings": {
               "CHAIN": {
                 "chainAddress": 1,
+                "direction": "output",
                 "pinNumber": 1,
                 "route": "Gilroy/D2/D"
               }
@@ -6694,6 +6698,7 @@
             "bindings": {
               "CHAIN": {
                 "chainAddress": 2,
+                "direction": "output",
                 "pinNumber": 1,
                 "route": "Gilroy/D2/D"
               }
@@ -6714,6 +6719,7 @@
             "bindings": {
               "CHAIN": {
                 "chainAddress": 3,
+                "direction": "output",
                 "pinNumber": 1,
                 "route": "Gilroy/D2/D"
               }
@@ -9869,6 +9875,7 @@
             "bindings": {
               "CHAIN": {
                 "chainAddress": 2,
+                "direction": "output",
                 "pinNumber": 1,
                 "route": "Sargent/D2/D"
               }
