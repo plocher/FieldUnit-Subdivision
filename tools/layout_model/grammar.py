@@ -29,6 +29,16 @@ SELECTOR = "selector"                              # the device that serves a la
 # PWM driver (PWM, level pins). By IC, then Kind, that capability. The symbol lint checks a library's pin contract
 # against it; the KiCad importer checks what is wired to the board.
 DRIVER_FLAVORS = {"PCA9685": {"SERVO": "position", "PWM": "level"}}
+
+
+def driver_flavor(ic: str, kind: str):
+    """(the board's Kind as this table spells it, its pins' capability) for a chip built as several boards, or None
+    when ``kind`` names none of them. Case is not compared (the owner, 2026-12-04: the importer is not case sensitive,
+    though we write the values in upper case); the value is written to the file as drawn."""
+    for board, capability in DRIVER_FLAVORS.get(ic, {}).items():
+        if board.casefold() == (kind or "").strip().casefold():
+            return board, capability
+    return None
 LEVER = re.compile(r"^\d+")
 MAST_NAME = re.compile(r"^(0?[1-9]\d{0,3}[LRNSEW])([A-Z]+)$")
 GANG = re.compile(r"(?<=\d)[A-Z]$")

@@ -380,7 +380,7 @@
       "devices": [
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -395,13 +395,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:814NA",
-            "position": "A"
+            "appliance": "Christopher:814NA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -416,13 +416,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:814SABC",
-            "position": "A"
+            "appliance": "Christopher:814SABC",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -437,13 +437,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:816NAB",
-            "position": "A"
+            "appliance": "Christopher:816NAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -458,13 +458,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:816SA",
-            "position": "A"
+            "appliance": "Christopher:816SA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -479,13 +479,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:818NAB",
-            "position": "A"
+            "appliance": "Christopher:818NAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -500,13 +500,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:818SA",
-            "position": "A"
+            "appliance": "Christopher:818SA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "B",
+            "position": "B",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -521,13 +521,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:814SABC",
-            "position": "B"
+            "appliance": "Christopher:814SABC",
+            "part": "B"
           }
         },
         {
           "derived": {
-            "letter": "B",
+            "position": "B",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -542,13 +542,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:816NAB",
-            "position": "B"
+            "appliance": "Christopher:816NAB",
+            "part": "B"
           }
         },
         {
           "derived": {
-            "letter": "B",
+            "position": "B",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -563,13 +563,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:818NAB",
-            "position": "B"
+            "appliance": "Christopher:818NAB",
+            "part": "B"
           }
         },
         {
           "derived": {
-            "letter": "C",
+            "position": "C",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -584,8 +584,8 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Christopher:814SABC",
-            "position": "C"
+            "appliance": "Christopher:814SABC",
+            "part": "C"
           }
         },
         {
@@ -1032,6 +1032,268 @@
           "given": {
             "Appliance": "mast",
             "Name": "818SA"
+          }
+        }
+      ],
+      "encoders": [
+        {
+          "derived": {
+            "serves": "Christopher:814NA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:814NA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 7,
+                "route": "Christopher/0x20/A7",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 8,
+                "route": "Christopher/0x20/A8",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Christopher:814SABC"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:814SABC",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "Christopher/0x20/A1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "Christopher/0x20/A2",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Christopher:814SABC"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:814SABC",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 3,
+                "route": "Christopher/0x20/A3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 4,
+                "route": "Christopher/0x20/A4",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Christopher:814SABC"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:814SABC",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 5,
+                "route": "Christopher/0x20/A5",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 6,
+                "route": "Christopher/0x20/A6",
+                "sense": "high"
+              }
+            },
+            "part": "C"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Christopher:816NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:816NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 11,
+                "route": "Christopher/0x20/B3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 12,
+                "route": "Christopher/0x20/B4",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Christopher:816NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:816NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 13,
+                "route": "Christopher/0x20/B5",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 14,
+                "route": "Christopher/0x20/B6",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Christopher:816SA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:816SA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 9,
+                "route": "Christopher/0x20/B1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 10,
+                "route": "Christopher/0x20/B2",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Christopher:818NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:818NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "Christopher/0x21/A1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "Christopher/0x21/A2",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Christopher:818NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:818NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 15,
+                "route": "Christopher/0x20/B7",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 16,
+                "route": "Christopher/0x20/B8",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Christopher:818SA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Christopher:818SA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 3,
+                "route": "Christopher/0x21/A3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 4,
+                "route": "Christopher/0x21/A4",
+                "sense": "high"
+              }
+            },
+            "part": "A"
           }
         }
       ],
@@ -2156,7 +2418,7 @@
       "devices": [
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -2171,13 +2433,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Corporal:828NA",
-            "position": "A"
+            "appliance": "Corporal:828NA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -2192,13 +2454,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Corporal:828SA",
-            "position": "A"
+            "appliance": "Corporal:828SA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -2213,13 +2475,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Corporal:830NAB",
-            "position": "A"
+            "appliance": "Corporal:830NAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -2234,13 +2496,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Corporal:830SAB",
-            "position": "A"
+            "appliance": "Corporal:830SAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -2255,13 +2517,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Corporal:832NA",
-            "position": "A"
+            "appliance": "Corporal:832NA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -2276,13 +2538,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Corporal:832SA",
-            "position": "A"
+            "appliance": "Corporal:832SA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "B",
+            "position": "B",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -2297,13 +2559,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Corporal:830NAB",
-            "position": "B"
+            "appliance": "Corporal:830NAB",
+            "part": "B"
           }
         },
         {
           "derived": {
-            "letter": "B",
+            "position": "B",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -2318,8 +2580,8 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Corporal:830SAB",
-            "position": "B"
+            "appliance": "Corporal:830SAB",
+            "part": "B"
           }
         },
         {
@@ -2709,6 +2971,216 @@
                 "sense": "low"
               }
             }
+          }
+        }
+      ],
+      "encoders": [
+        {
+          "derived": {
+            "serves": "Corporal:828NA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Corporal:828NA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 3,
+                "route": "Corporal/0x20/A3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 4,
+                "route": "Corporal/0x20/A4",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Corporal:828SA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Corporal:828SA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "Corporal/0x20/A1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "Corporal/0x20/A2",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Corporal:830NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Corporal:830NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 9,
+                "route": "Corporal/0x20/B1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 10,
+                "route": "Corporal/0x20/B2",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Corporal:830NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Corporal:830NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 11,
+                "route": "Corporal/0x20/B3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 12,
+                "route": "Corporal/0x20/B4",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Corporal:830SAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Corporal:830SAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 5,
+                "route": "Corporal/0x20/A5",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 6,
+                "route": "Corporal/0x20/A6",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Corporal:830SAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Corporal:830SAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 7,
+                "route": "Corporal/0x20/A7",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 8,
+                "route": "Corporal/0x20/A8",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Corporal:832NA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Corporal:832NA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 13,
+                "route": "Corporal/0x20/B5",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 14,
+                "route": "Corporal/0x20/B6",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Corporal:832SA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Corporal:832SA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 15,
+                "route": "Corporal/0x20/B7",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 16,
+                "route": "Corporal/0x20/B8",
+                "sense": "high"
+              }
+            },
+            "part": "A"
           }
         }
       ],
@@ -3769,7 +4241,7 @@
       "devices": [
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -3784,76 +4256,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "GCaltrain:774NAB",
-            "position": "A"
+            "appliance": "GCaltrain:774NAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "GCaltrain:774SAB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "GCaltrain:774SAB",
-            "position": "A"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "GCaltrain:774NAB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "GCaltrain:774NAB",
-            "position": "B"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "GCaltrain:774SAB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "GCaltrain:774SAB",
-            "position": "B"
-          }
-        },
-        {
-          "derived": {
-            "letter": "C",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -3868,13 +4277,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "GCaltrain:774NC",
-            "position": "A"
+            "appliance": "GCaltrain:774NC",
+            "part": "C"
           }
         },
         {
           "derived": {
-            "letter": "D",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -3889,13 +4298,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "GCaltrain:774ND",
-            "position": "A"
+            "appliance": "GCaltrain:774ND",
+            "part": "D"
           }
         },
         {
           "derived": {
-            "letter": "E",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -3910,8 +4319,71 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "GCaltrain:774NE",
-            "position": "A"
+            "appliance": "GCaltrain:774NE",
+            "part": "E"
+          }
+        },
+        {
+          "derived": {
+            "position": "A",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "GCaltrain:774SAB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774SAB",
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "GCaltrain:774NAB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774NAB",
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "GCaltrain:774SAB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774SAB",
+            "part": "B"
           }
         },
         {
@@ -4171,6 +4643,208 @@
                 "sense": "low"
               }
             }
+          }
+        }
+      ],
+      "encoders": [
+        {
+          "derived": {
+            "serves": "GCaltrain:774NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.8/D",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.9/D",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "GCaltrain:774NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.10/D",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.11/D",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "GCaltrain:774NC"
+          },
+          "given": {
+            "Kind": "RYG"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774NC",
+            "bindings": {
+              "G": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.12/D",
+                "sense": "low"
+              },
+              "R": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.14/D",
+                "sense": "low"
+              },
+              "Y": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.13/D",
+                "sense": "low"
+              }
+            },
+            "part": "C"
+          }
+        },
+        {
+          "derived": {
+            "serves": "GCaltrain:774ND"
+          },
+          "given": {
+            "Kind": "RYG"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774ND",
+            "bindings": {
+              "G": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.15/D",
+                "sense": "low"
+              },
+              "R": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.17/D",
+                "sense": "low"
+              },
+              "Y": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.16/D",
+                "sense": "low"
+              }
+            },
+            "part": "D"
+          }
+        },
+        {
+          "derived": {
+            "serves": "GCaltrain:774NE"
+          },
+          "given": {
+            "Kind": "RYG"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774NE",
+            "bindings": {
+              "G": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.18/D",
+                "sense": "low"
+              },
+              "R": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.20/D",
+                "sense": "low"
+              },
+              "Y": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.19/D",
+                "sense": "low"
+              }
+            },
+            "part": "E"
+          }
+        },
+        {
+          "derived": {
+            "serves": "GCaltrain:774SAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774SAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.4/D",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.5/D",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "GCaltrain:774SAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "GCaltrain:774SAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.6/D",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "CMRInet/30/OB.7/D",
+                "sense": "high"
+              }
+            },
+            "part": "B"
           }
         }
       ],
@@ -5273,7 +5947,7 @@
       "devices": [
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -5288,76 +5962,13 @@
             "Style": "H2"
           },
           "relations": {
-            "mast": "Gilroy:778NAB",
-            "position": "A"
+            "appliance": "Gilroy:778NAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Gilroy:778SAB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "H2"
-          },
-          "relations": {
-            "mast": "Gilroy:778SAB",
-            "position": "A"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Gilroy:778NAB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "H2"
-          },
-          "relations": {
-            "mast": "Gilroy:778NAB",
-            "position": "B"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Gilroy:778SAB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "H2"
-          },
-          "relations": {
-            "mast": "Gilroy:778SAB",
-            "position": "B"
-          }
-        },
-        {
-          "derived": {
-            "letter": "C",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -5372,13 +5983,34 @@
             "Style": "H2"
           },
           "relations": {
-            "mast": "Gilroy:778NC",
-            "position": "A"
+            "appliance": "Gilroy:778NC",
+            "part": "C"
           }
         },
         {
           "derived": {
-            "letter": "C",
+            "position": "A",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Gilroy:778SAB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "H2"
+          },
+          "relations": {
+            "appliance": "Gilroy:778SAB",
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -5393,8 +6025,50 @@
             "Style": "H2"
           },
           "relations": {
-            "mast": "Gilroy:778SC",
-            "position": "A"
+            "appliance": "Gilroy:778SC",
+            "part": "C"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Gilroy:778NAB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "H2"
+          },
+          "relations": {
+            "appliance": "Gilroy:778NAB",
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Gilroy:778SAB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "H2"
+          },
+          "relations": {
+            "appliance": "Gilroy:778SAB",
+            "part": "B"
           }
         },
         {
@@ -5831,6 +6505,7 @@
             "Style": "UQ3"
           },
           "relations": {
+            "appliance": "Gilroy:Gilroy",
             "bindings": {
               "APP": {
                 "direction": "input",
@@ -5838,8 +6513,7 @@
                 "route": "Gilroy/SIGNALMAST.Gilroy.E/IND"
               }
             },
-            "face": "E",
-            "mast": "Gilroy:Gilroy"
+            "part": "E"
           }
         },
         {
@@ -5851,6 +6525,7 @@
             "Style": "UQ3"
           },
           "relations": {
+            "appliance": "Gilroy:Gilroy",
             "bindings": {
               "APP": {
                 "direction": "input",
@@ -5858,8 +6533,7 @@
                 "route": "Gilroy/SIGNALMAST.Gilroy.W/IND"
               }
             },
-            "face": "W",
-            "mast": "Gilroy:Gilroy"
+            "part": "W"
           }
         },
         {
@@ -5871,6 +6545,7 @@
             "Style": "train_order"
           },
           "relations": {
+            "appliance": "Gilroy:Gilroy",
             "bindings": {
               "SLOW": {
                 "direction": "input",
@@ -5885,8 +6560,7 @@
                 "sense": "low"
               }
             },
-            "face": "E",
-            "mast": "Gilroy:Gilroy"
+            "part": "E"
           }
         },
         {
@@ -5898,6 +6572,7 @@
             "Style": "train_order"
           },
           "relations": {
+            "appliance": "Gilroy:Gilroy",
             "bindings": {
               "SLOW": {
                 "direction": "input",
@@ -5912,8 +6587,7 @@
                 "sense": "low"
               }
             },
-            "face": "W",
-            "mast": "Gilroy:Gilroy"
+            "part": "W"
           }
         },
         {
@@ -5923,6 +6597,128 @@
           "given": {
             "Appliance": "train_order_mast",
             "Name": "Gilroy"
+          }
+        }
+      ],
+      "encoders": [
+        {
+          "derived": {
+            "serves": "Gilroy:778NAB"
+          },
+          "given": {
+            "Address": "4",
+            "Kind": "PIXEL_RGB"
+          },
+          "relations": {
+            "appliance": "Gilroy:778NAB",
+            "bindings": {
+              "CHAIN": {
+                "chainAddress": 4,
+                "pinNumber": 1,
+                "route": "Gilroy/D2/D"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Gilroy:778NAB"
+          },
+          "given": {
+            "Address": "5",
+            "Kind": "PIXEL_RGB"
+          },
+          "relations": {
+            "appliance": "Gilroy:778NAB",
+            "bindings": {
+              "CHAIN": {
+                "chainAddress": 5,
+                "pinNumber": 1,
+                "route": "Gilroy/D2/D"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Gilroy:778NC"
+          },
+          "given": {
+            "Address": "6",
+            "Kind": "PIXEL_RGB"
+          },
+          "relations": {
+            "appliance": "Gilroy:778NC",
+            "bindings": {
+              "CHAIN": {
+                "chainAddress": 6,
+                "pinNumber": 1,
+                "route": "Gilroy/D2/D"
+              }
+            },
+            "part": "C"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Gilroy:778SAB"
+          },
+          "given": {
+            "Address": "1",
+            "Kind": "PIXEL_RGB"
+          },
+          "relations": {
+            "appliance": "Gilroy:778SAB",
+            "bindings": {
+              "CHAIN": {
+                "chainAddress": 1,
+                "pinNumber": 1,
+                "route": "Gilroy/D2/D"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Gilroy:778SAB"
+          },
+          "given": {
+            "Address": "2",
+            "Kind": "PIXEL_RGB"
+          },
+          "relations": {
+            "appliance": "Gilroy:778SAB",
+            "bindings": {
+              "CHAIN": {
+                "chainAddress": 2,
+                "pinNumber": 1,
+                "route": "Gilroy/D2/D"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Gilroy:778SC"
+          },
+          "given": {
+            "Address": "3",
+            "Kind": "PIXEL_RGB"
+          },
+          "relations": {
+            "appliance": "Gilroy:778SC",
+            "bindings": {
+              "CHAIN": {
+                "chainAddress": 3,
+                "pinNumber": 1,
+                "route": "Gilroy/D2/D"
+              }
+            },
+            "part": "C"
           }
         }
       ],
@@ -6737,7 +7533,7 @@
       "devices": [
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -6752,76 +7548,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Luchessa:784EAB",
-            "position": "A"
+            "appliance": "Luchessa:784EAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Luchessa:784WA"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "Luchessa:784WA",
-            "position": "A"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Luchessa:784EAB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "Luchessa:784EAB",
-            "position": "B"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Luchessa:784WBC"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "Luchessa:784WBC",
-            "position": "A"
-          }
-        },
-        {
-          "derived": {
-            "letter": "C",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -6836,13 +7569,34 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Luchessa:784EC",
-            "position": "A"
+            "appliance": "Luchessa:784EC",
+            "part": "C"
           }
         },
         {
           "derived": {
-            "letter": "C",
+            "position": "A",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Luchessa:784WA"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "Luchessa:784WA",
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -6857,13 +7611,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Luchessa:784WBC",
-            "position": "B"
+            "appliance": "Luchessa:784WBC",
+            "part": "B"
           }
         },
         {
           "derived": {
-            "letter": "D",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -6878,8 +7632,50 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Luchessa:784WD",
-            "position": "A"
+            "appliance": "Luchessa:784WD",
+            "part": "D"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Luchessa:784EAB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "Luchessa:784EAB",
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Luchessa:784WBC"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "Luchessa:784WBC",
+            "part": "C"
           }
         },
         {
@@ -7230,6 +8026,190 @@
                 "sense": "low"
               }
             }
+          }
+        }
+      ],
+      "encoders": [
+        {
+          "derived": {
+            "serves": "Luchessa:784EAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Luchessa:784EAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "Luchessa/0x20/A1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "Luchessa/0x20/A2",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Luchessa:784EAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Luchessa:784EAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 3,
+                "route": "Luchessa/0x20/A3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 4,
+                "route": "Luchessa/0x20/A4",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Luchessa:784EC"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Luchessa:784EC",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 5,
+                "route": "Luchessa/0x20/A5",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 6,
+                "route": "Luchessa/0x20/A6",
+                "sense": "high"
+              }
+            },
+            "part": "C"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Luchessa:784WA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Luchessa:784WA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 7,
+                "route": "Luchessa/0x20/A7",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 8,
+                "route": "Luchessa/0x20/A8",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Luchessa:784WBC"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Luchessa:784WBC",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 9,
+                "route": "Luchessa/0x20/B1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 10,
+                "route": "Luchessa/0x20/B2",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Luchessa:784WBC"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Luchessa:784WBC",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 11,
+                "route": "Luchessa/0x20/B3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 12,
+                "route": "Luchessa/0x20/B4",
+                "sense": "high"
+              }
+            },
+            "part": "C"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Luchessa:784WD"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Luchessa:784WD",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 13,
+                "route": "Luchessa/0x20/B5",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 14,
+                "route": "Luchessa/0x20/B6",
+                "sense": "high"
+              }
+            },
+            "part": "D"
           }
         }
       ],
@@ -8345,7 +9325,7 @@
       "devices": [
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -8360,13 +9340,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Sargent:834NA",
-            "position": "A"
+            "appliance": "Sargent:834NA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -8381,13 +9361,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Sargent:834SA",
-            "position": "A"
+            "appliance": "Sargent:834SA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -8402,13 +9382,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Sargent:836NAB",
-            "position": "A"
+            "appliance": "Sargent:836NAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -8423,13 +9403,33 @@
             "Style": "H2"
           },
           "relations": {
-            "mast": "Sargent:836SA",
-            "position": "A"
+            "appliance": "Sargent:836SA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "B",
+            "position": "A",
+            "presents": [
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Sargent:836SB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "UQ3"
+          },
+          "relations": {
+            "appliance": "Sargent:836SB",
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -8444,28 +9444,8 @@
             "Style": "H2"
           },
           "relations": {
-            "mast": "Sargent:836NAB",
-            "position": "B"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
-            "presents": [
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Sargent:836SB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "UQ3"
-          },
-          "relations": {
-            "mast": "Sargent:836SB",
-            "position": "A"
+            "appliance": "Sargent:836NAB",
+            "part": "B"
           }
         },
         {
@@ -8808,6 +9788,201 @@
                 "sense": "low"
               }
             }
+          }
+        }
+      ],
+      "encoders": [
+        {
+          "derived": {
+            "serves": "Sargent:834NA"
+          },
+          "given": {
+            "Kind": "RYG"
+          },
+          "relations": {
+            "appliance": "Sargent:834NA",
+            "bindings": {
+              "G": {
+                "direction": "output",
+                "pinNumber": 7,
+                "route": "Sargent/0x26/A7",
+                "sense": "low"
+              },
+              "R": {
+                "direction": "output",
+                "pinNumber": 9,
+                "route": "Sargent/0x26/B1",
+                "sense": "low"
+              },
+              "Y": {
+                "direction": "output",
+                "pinNumber": 8,
+                "route": "Sargent/0x26/A8",
+                "sense": "low"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Sargent:834SA"
+          },
+          "given": {
+            "Kind": "RYG"
+          },
+          "relations": {
+            "appliance": "Sargent:834SA",
+            "bindings": {
+              "G": {
+                "direction": "output",
+                "pinNumber": 10,
+                "route": "Sargent/0x26/B2",
+                "sense": "low"
+              },
+              "R": {
+                "direction": "output",
+                "pinNumber": 12,
+                "route": "Sargent/0x26/B4",
+                "sense": "low"
+              },
+              "Y": {
+                "direction": "output",
+                "pinNumber": 11,
+                "route": "Sargent/0x26/B3",
+                "sense": "low"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Sargent:836NAB"
+          },
+          "given": {
+            "Address": "2",
+            "Kind": "PIXEL_RGB"
+          },
+          "relations": {
+            "appliance": "Sargent:836NAB",
+            "bindings": {
+              "CHAIN": {
+                "chainAddress": 2,
+                "pinNumber": 1,
+                "route": "Sargent/D2/D"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Sargent:836NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Sargent:836NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 15,
+                "route": "Sargent/0x20/B7",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 16,
+                "route": "Sargent/0x20/B8",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Sargent:836SA"
+          },
+          "given": {
+            "Kind": "RGB"
+          },
+          "relations": {
+            "appliance": "Sargent:836SA",
+            "bindings": {
+              "B": {
+                "direction": "output",
+                "pinNumber": 4,
+                "route": "Sargent/0x26/A4",
+                "sense": "low"
+              },
+              "G": {
+                "direction": "output",
+                "pinNumber": 5,
+                "route": "Sargent/0x26/A5",
+                "sense": "low"
+              },
+              "R": {
+                "direction": "output",
+                "pinNumber": 6,
+                "route": "Sargent/0x26/A6",
+                "sense": "low"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Sargent:836SB"
+          },
+          "given": {
+            "Kind": "RGB"
+          },
+          "relations": {
+            "appliance": "Sargent:836SB",
+            "bindings": {
+              "B": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "Sargent/0x26/A1",
+                "sense": "low"
+              },
+              "G": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "Sargent/0x26/A2",
+                "sense": "low"
+              },
+              "R": {
+                "direction": "output",
+                "pinNumber": 3,
+                "route": "Sargent/0x26/A3",
+                "sense": "low"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Sargent:836SB"
+          },
+          "given": {
+            "Kind": "SERVO"
+          },
+          "relations": {
+            "appliance": "Sargent:836SB",
+            "bindings": {
+              "ARM": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "Sargent/0x27/A2"
+              }
+            },
+            "part": "B"
           }
         }
       ],
@@ -10615,7 +11790,7 @@
       "devices": [
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -10630,13 +11805,34 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Watsonville:838NAB",
-            "position": "A"
+            "appliance": "Watsonville:838NAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Watsonville:838NCD"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "Watsonville:838NCD",
+            "part": "C"
+          }
+        },
+        {
+          "derived": {
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -10651,13 +11847,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Watsonville:838SAB",
-            "position": "A"
+            "appliance": "Watsonville:838SAB",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -10672,76 +11868,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Watsonville:840NA",
-            "position": "A"
+            "appliance": "Watsonville:840NA",
+            "part": "A"
           }
         },
         {
           "derived": {
-            "letter": "A",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Watsonville:840SA"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "Watsonville:840SA",
-            "position": "A"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Watsonville:838NAB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "Watsonville:838NAB",
-            "position": "B"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Watsonville:838SAB"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "Watsonville:838SAB",
-            "position": "B"
-          }
-        },
-        {
-          "derived": {
-            "letter": "B",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -10756,34 +11889,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Watsonville:840NB",
-            "position": "A"
+            "appliance": "Watsonville:840NB",
+            "part": "B"
           }
         },
         {
           "derived": {
-            "letter": "C",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Watsonville:838NCD"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "Watsonville:838NCD",
-            "position": "A"
-          }
-        },
-        {
-          "derived": {
-            "letter": "C",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -10798,34 +11910,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Watsonville:840NC",
-            "position": "A"
+            "appliance": "Watsonville:840NC",
+            "part": "C"
           }
         },
         {
           "derived": {
-            "letter": "D",
-            "presents": [
-              "ADVANCE_APPROACH",
-              "APPROACH",
-              "CLEAR",
-              "DARK",
-              "STOP"
-            ],
-            "serves": "Watsonville:838NCD"
-          },
-          "given": {
-            "Appliance": "head",
-            "Style": "TypeD"
-          },
-          "relations": {
-            "mast": "Watsonville:838NCD",
-            "position": "B"
-          }
-        },
-        {
-          "derived": {
-            "letter": "D",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -10840,13 +11931,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Watsonville:840ND",
-            "position": "A"
+            "appliance": "Watsonville:840ND",
+            "part": "D"
           }
         },
         {
           "derived": {
-            "letter": "E",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -10861,13 +11952,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Watsonville:840NE",
-            "position": "A"
+            "appliance": "Watsonville:840NE",
+            "part": "E"
           }
         },
         {
           "derived": {
-            "letter": "F",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -10882,13 +11973,13 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Watsonville:840NF",
-            "position": "A"
+            "appliance": "Watsonville:840NF",
+            "part": "F"
           }
         },
         {
           "derived": {
-            "letter": "G",
+            "position": "A",
             "presents": [
               "ADVANCE_APPROACH",
               "APPROACH",
@@ -10903,8 +11994,92 @@
             "Style": "TypeD"
           },
           "relations": {
-            "mast": "Watsonville:840NG",
-            "position": "A"
+            "appliance": "Watsonville:840NG",
+            "part": "G"
+          }
+        },
+        {
+          "derived": {
+            "position": "A",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Watsonville:840SA"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "Watsonville:840SA",
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Watsonville:838NAB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "Watsonville:838NAB",
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Watsonville:838NCD"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "Watsonville:838NCD",
+            "part": "D"
+          }
+        },
+        {
+          "derived": {
+            "position": "B",
+            "presents": [
+              "ADVANCE_APPROACH",
+              "APPROACH",
+              "CLEAR",
+              "DARK",
+              "STOP"
+            ],
+            "serves": "Watsonville:838SAB"
+          },
+          "given": {
+            "Appliance": "head",
+            "Style": "TypeD"
+          },
+          "relations": {
+            "appliance": "Watsonville:838SAB",
+            "part": "B"
           }
         },
         {
@@ -12138,6 +13313,372 @@
           "given": {
             "Appliance": "mast",
             "Name": "840SA"
+          }
+        }
+      ],
+      "encoders": [
+        {
+          "derived": {
+            "serves": "Watsonville:838NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:838NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 5,
+                "route": "Watsonville/0x20/A5",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 6,
+                "route": "Watsonville/0x20/A6",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:838NAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:838NAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 7,
+                "route": "Watsonville/0x20/A7",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 8,
+                "route": "Watsonville/0x20/A8",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:838NCD"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:838NCD",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 9,
+                "route": "Watsonville/0x20/B1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 10,
+                "route": "Watsonville/0x20/B2",
+                "sense": "high"
+              }
+            },
+            "part": "C"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:838NCD"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:838NCD",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 11,
+                "route": "Watsonville/0x20/B3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 12,
+                "route": "Watsonville/0x20/B4",
+                "sense": "high"
+              }
+            },
+            "part": "D"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:838SAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:838SAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "Watsonville/0x20/A1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "Watsonville/0x20/A2",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:838SAB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:838SAB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 3,
+                "route": "Watsonville/0x20/A3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 4,
+                "route": "Watsonville/0x20/A4",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:840NA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:840NA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 13,
+                "route": "Watsonville/0x20/B5",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 14,
+                "route": "Watsonville/0x20/B6",
+                "sense": "high"
+              }
+            },
+            "part": "A"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:840NB"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:840NB",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 15,
+                "route": "Watsonville/0x20/B7",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 16,
+                "route": "Watsonville/0x20/B8",
+                "sense": "high"
+              }
+            },
+            "part": "B"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:840NC"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:840NC",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 1,
+                "route": "Watsonville/0x26/A1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "Watsonville/0x26/A2",
+                "sense": "high"
+              }
+            },
+            "part": "C"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:840ND"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:840ND",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 3,
+                "route": "Watsonville/0x26/A3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 4,
+                "route": "Watsonville/0x26/A4",
+                "sense": "high"
+              }
+            },
+            "part": "D"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:840NE"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:840NE",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 5,
+                "route": "Watsonville/0x26/A5",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 6,
+                "route": "Watsonville/0x26/A6",
+                "sense": "high"
+              }
+            },
+            "part": "E"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:840NF"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:840NF",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 7,
+                "route": "Watsonville/0x26/A7",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 8,
+                "route": "Watsonville/0x26/A8",
+                "sense": "high"
+              }
+            },
+            "part": "F"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:840NG"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:840NG",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 9,
+                "route": "Watsonville/0x26/B1",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 10,
+                "route": "Watsonville/0x26/B2",
+                "sense": "high"
+              }
+            },
+            "part": "G"
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:840SA"
+          },
+          "given": {
+            "Kind": "3MUX2A"
+          },
+          "relations": {
+            "appliance": "Watsonville:840SA",
+            "bindings": {
+              "S0": {
+                "direction": "output",
+                "pinNumber": 11,
+                "route": "Watsonville/0x26/B3",
+                "sense": "high"
+              },
+              "S1": {
+                "direction": "output",
+                "pinNumber": 12,
+                "route": "Watsonville/0x26/B4",
+                "sense": "high"
+              }
+            },
+            "part": "A"
           }
         }
       ],
@@ -21626,6 +23167,70 @@
           }
         }
       ],
+      "encoders": [
+        {
+          "derived": {
+            "serves": "Watsonville:Arrival"
+          },
+          "given": {
+            "Kind": "RGB"
+          },
+          "relations": {
+            "appliance": "Watsonville:Arrival",
+            "bindings": {
+              "B": {
+                "direction": "output",
+                "pinNumber": 4,
+                "route": "SouthCTC/0x50/B",
+                "sense": "low"
+              },
+              "G": {
+                "direction": "output",
+                "pinNumber": 3,
+                "route": "SouthCTC/0x50/G",
+                "sense": "low"
+              },
+              "R": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "SouthCTC/0x50/R",
+                "sense": "low"
+              }
+            }
+          }
+        },
+        {
+          "derived": {
+            "serves": "Watsonville:Departure"
+          },
+          "given": {
+            "Kind": "RGB"
+          },
+          "relations": {
+            "appliance": "Watsonville:Departure",
+            "bindings": {
+              "B": {
+                "direction": "output",
+                "pinNumber": 4,
+                "route": "SouthCTC/0x51/B",
+                "sense": "low"
+              },
+              "G": {
+                "direction": "output",
+                "pinNumber": 3,
+                "route": "SouthCTC/0x51/G",
+                "sense": "low"
+              },
+              "R": {
+                "direction": "output",
+                "pinNumber": 2,
+                "route": "SouthCTC/0x51/R",
+                "sense": "low"
+              }
+            }
+          }
+        }
+      ],
       "given": {
         "Style": "US&S"
       },
@@ -21711,5 +23316,5 @@
       "version": "0.4.0"
     }
   },
-  "schema": "layout-model/v3.5.0"
+  "schema": "layout-model/v3.6.0"
 }

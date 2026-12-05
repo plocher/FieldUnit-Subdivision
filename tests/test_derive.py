@@ -257,17 +257,17 @@ class Checks(unittest.TestCase):
         self.assertEqual(masts(permissive.replace("Style=lock", "Style=powered"), turned), [])
 
     def test_a_mast_with_a_head_beyond_its_letters_and_one_letter_on_two_masts(self):
-        """ADR 0003 rule 7 against the wired positions (#80), read from the stated atoms, never the Name (the owner,
-        2026-11-12): a mast's ``heads`` letters count its positions, the k-th letter the k-th pin top down. A head on a pin
-        beyond the last letter is the error; a position with no head is not yet drawn, no finding. Rule 6: one letter on
+        """ADR 0003 rule 7 against the heads the head devices name (ADR 0018 decision 2, approved in #160), read from the
+        stated atoms, never the Name (the owner, 2026-11-12): a mast's ``heads`` letters are its parts. A head device that
+        names a letter the mast does not state is the error; a head with no device is not yet drawn, no finding. Rule 6: one letter on
         two masts of one signal facing one way is an error; the other side's masts have their own letters."""
         ix = interlocking(atoms(ONE_SWITCH), ONE_SWITCH_WIRES, "East")
         ix["devices"] = [{"given": {"Appliance": "mast", "Name": "836NAB"}},
-                         {"given": {"Appliance": "head", "Style": "TypeD"}, "relations": {"mast": "X:836NAB", "position": "A"}},
-                         {"given": {"Appliance": "head", "Style": "TypeD"}, "relations": {"mast": "X:836NAB", "position": "C"}}]
+                         {"given": {"Appliance": "head", "Style": "TypeD"}, "relations": {"appliance": "X:836NAB", "part": "A"}},
+                         {"given": {"Appliance": "head", "Style": "TypeD"}, "relations": {"appliance": "X:836NAB", "part": "C"}}]
         _, diags = run(layout(X=ix))
         self.assertEqual(only(diags, "mast.heads", "mast.letters", "mast.device"), [("mast.device", "836SA"), ("mast.device", "836SB"), ("mast.heads", "836NAB")])
-        ix["devices"][2]["relations"]["position"] = "B"
+        ix["devices"][2]["relations"]["part"] = "B"
         self.assertEqual(only(run(layout(X=ix))[1], "mast.heads"), [])
         ix["devices"] = ix["devices"][:2]                                                     # B not yet drawn: nothing
         self.assertEqual(only(run(layout(X=ix))[1], "mast.heads"), [])
@@ -862,7 +862,7 @@ class OfficeUnits(unittest.TestCase):
         m = layout(X=interlocking("", "", "East"), Y=interlocking("2 | appliance | Appliance=switch Style=powered\n", "", "West", "Y"))
         m["interlockings"]["X"]["devices"] = [
             {"given": {"Appliance": "switch", "Name": "1"}},
-            {"given": {"Appliance": "head", "Style": "TypeD"}, "relations": {"mast": "X:2NA", "position": "A"}},
+            {"given": {"Appliance": "head", "Style": "TypeD"}, "relations": {"appliance": "X:2NA", "part": "A"}},
             {"given": {"Appliance": "lever", "Style": "code", "Name": "Code"}}]
         m["officeUnits"] = {"Desk": {"columns": {"1": {"given": {"CP Name": "east"}}, "2": {"relations": {"interlocking": "Y"}}},
                                      "devices": [lamp("", "X", IndicationToken="1T, 2T"),
@@ -951,34 +951,36 @@ class Desk(unittest.TestCase):
 
 
 class Heads(unittest.TestCase):
-    """A head is a position on its mast (#80; the owner, 2026-11-04 and 2026-11-09): anonymous, keyed by its mast and the
-    pin its IND reaches; its Style indexes the head model table; demand is the explicit Indications list until #62."""
+    """A head is a part of its mast (#80; ADR 0018 decisions 1, 2 and 5, approved in #160): anonymous, identified by its
+    mast and its head letter, its position the letter's place in the mast's letters; its Style indexes the head model
+    table; demand is the explicit Indications list until #62."""
 
     @staticmethod
     def model(mast: str = "100NA", heads: tuple[tuple[str, str], ...] = (("A", "TypeD"),), indications: str = "", device: bool = True) -> dict:
         ix = interlocking(atoms(f"{mast} | appliance | Appliance=mast Style=single Kind=CONTROLLED" + (f" Indications={indications}" if indications else "") + "\n"), "", "East")
         ix["devices"] = ([{"given": {"Appliance": "mast", "Name": mast}}] if device else []) + \
-            [{"given": {"Appliance": "head", "Style": s}, "relations": {"mast": f"X:{mast}", "position": p}} for p, s in heads]
+            [{"given": {"Appliance": "head", "Style": s}, "relations": {"appliance": f"X:{mast}", "part": p}} for p, s in heads]
         return layout(X=ix)
 
     def test_a_head_presents_its_models_words_and_the_mast_derives_its_positions(self):
-        """Positions are keyed by the pin and carry the letter (the owner, 2026-11-12): 100NAB's pin A is head A, pin B head
-        B; a head derives its letter. 784WBC's pin A is head B. A pin beyond the letters has no letter (mast.heads)."""
+        """Positions are keyed by the pin and carry the letter (the owner, 2026-11-12): 100NAB's head A is pin A, head B
+        pin B; a head derives its position. 784WBC's head B is pin A. A letter the mast does not state has no position
+        (mast.heads)."""
         out, diags = run(self.model("100NAB", heads=(("A", "TypeD"), ("B", "LQ2"))))
         ix = out["interlockings"]["X"]
         self.assertEqual([d.get("derived") for d in ix["devices"]],
-                         [{"serves": "X:100NAB"}, {"serves": "X:100NAB", "letter": "A", "presents": ["STOP", "APPROACH", "ADVANCE_APPROACH", "CLEAR", "DARK"]},
-                          {"serves": "X:100NAB", "letter": "B", "presents": ["STOP", "CLEAR", "DARK"]}])
+                         [{"serves": "X:100NAB"}, {"serves": "X:100NAB", "position": "A", "presents": ["STOP", "APPROACH", "ADVANCE_APPROACH", "CLEAR", "DARK"]},
+                          {"serves": "X:100NAB", "position": "B", "presents": ["STOP", "CLEAR", "DARK"]}])
         self.assertEqual(ix["appliances"]["100NAB"]["derived"]["positions"],
                          {"A": {"letter": "A", "presents": ["STOP", "APPROACH", "ADVANCE_APPROACH", "CLEAR", "DARK"]}, "B": {"letter": "B", "presents": ["STOP", "CLEAR", "DARK"]}})
         self.assertNotIn("demand", ix["appliances"]["100NAB"]["derived"])
         self.assertEqual(only(diags, "head", "mast.device", "mast.presents"), [])
-        out, _ = run(self.model("784WBC", heads=(("A", "TypeD"), ("C", "TypeD"))))
+        out, _ = run(self.model("784WBC", heads=(("B", "TypeD"), ("D", "TypeD"))))
         ix = out["interlockings"]["X"]
-        self.assertEqual({p: v.get("letter") for p, v in ix["appliances"]["784WBC"]["derived"]["positions"].items()}, {"A": "B", "B": "C", "C": None})
-        self.assertEqual([d["derived"].get("letter") for d in ix["devices"][1:]], ["B", None])
+        self.assertEqual({p: v.get("letter") for p, v in ix["appliances"]["784WBC"]["derived"]["positions"].items()}, {"A": "B", "B": "C"})
+        self.assertEqual([d["derived"].get("position") for d in ix["devices"][1:]], ["A", None])
         self.assertNotIn("presents", ix["appliances"]["784WBC"]["derived"]["positions"]["B"])              # head C not yet drawn
-        self.assertEqual(only(run(self.model("784WBC", heads=(("A", "TypeD"), ("C", "TypeD"))))[1], "mast.heads"), [("mast.heads", "784WBC")])
+        self.assertEqual(only(run(self.model("784WBC", heads=(("B", "TypeD"), ("D", "TypeD"))))[1], "mast.heads"), [("mast.heads", "784WBC")])
 
     def test_a_style_with_no_head_model_row_is_missing(self):
         out, diags = run(self.model(heads=(("A", "CPL"),)))
@@ -1026,12 +1028,12 @@ class TrainOrders(unittest.TestCase):
     @staticmethod
     def head(face: str, board: str = "Gilroy", style: str = "UQ", letter: str | None = None) -> dict:
         given = {"Appliance": "head", "Style": style, **({"Head": letter} if letter else {})}
-        return {"given": given, "relations": {"mast": f"X:{board}", **({"face": face} if face else {})}}
+        return {"given": given, "relations": {"appliance": f"X:{board}", **({"part": face} if face else {})}}
 
     @staticmethod
     def lever(face: str, *inputs: str, board: str = "Gilroy") -> dict:
         return {"given": {"Appliance": "lever", "Style": "train_order"},
-                "relations": {"mast": f"X:{board}", "face": face, **({"bindings": {w: {"route": f"Field/0x20/A{i}", "direction": "input", "sense": "low"} for i, w in enumerate(inputs)}} if inputs else {})}}
+                "relations": {"appliance": f"X:{board}", "part": face, **({"bindings": {w: {"route": f"Field/0x20/A{i}", "direction": "input", "sense": "low"} for i, w in enumerate(inputs)}} if inputs else {})}}
 
     DEVICES = (MAST, head("N"), lever("N", "STOP", "SLOW"), head("S"), lever("S", "STOP"))
 
@@ -1147,7 +1149,7 @@ class TrainOrders(unittest.TestCase):
         self.assertEqual(only(run(m)[1], "train_order.station"), [("train_order.station", "Gilroy")])
 
     def test_a_faces_head_is_not_a_mast_head(self):
-        """A head on a face pin (relations.face) serves the board and is no mast's head: the position checks do not read
+        """A head on a face (relations.part of a board) serves the board and is no mast's head: the position checks do not read
         it (the board has no positions and no head model match; the owner, 2026-11-03, 2026-11-08)."""
         out, diags = run(self.model())
         self.assertEqual(only(diags, "head", "train_order", "device"), [])

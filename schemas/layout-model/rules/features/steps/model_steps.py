@@ -417,15 +417,26 @@ def position_letter(context, position, mast, letter):
     assert got == letter, f"{mast} position {position}: letter {got!r}, not {letter!r}"
 
 
-@then('the head on position "{position}" of "{mast}" is head "{letter}"')
-def head_letter(context, position, mast, letter):
-    """A head device derives its mast's letter for the pin its IND reaches."""
+@then('head "{letter}" of "{mast}" is on position "{position}"')
+def head_position(context, letter, mast, position):
+    """A head device names its head letter (relations.part) and derives its position, the letter's place in the mast's
+    stated letters (ADR 0018 decision 5, approved in #160)."""
     heads = [d for ix in context.derived["interlockings"].values() for d in ix.get("devices", [])
-             if d.get("given", {}).get("Appliance") == "head" and d.get("relations", {}).get("position") == position
-             and d.get("relations", {}).get("mast", "").partition(":")[2] == mast]
-    assert heads, f"{mast}: no head on position {position}"
-    got = {d.get("derived", {}).get("letter") for d in heads}
-    assert got == {letter}, f"{mast} position {position}: the heads derive letter {got!r}, not {letter!r}"
+             if d.get("given", {}).get("Appliance") == "head" and d.get("relations", {}).get("part") == letter
+             and d.get("relations", {}).get("appliance", "").partition(":")[2] == mast]
+    assert heads, f"{mast}: no head {letter}"
+    got = {d.get("derived", {}).get("position") for d in heads}
+    assert got == {position}, f"{mast} head {letter}: the heads derive position {got!r}, not {position!r}"
+
+
+@then('head "{letter}" of "{mast}" is on no position')
+def head_no_position(context, letter, mast):
+    heads = [d for ix in context.derived["interlockings"].values() for d in ix.get("devices", [])
+             if d.get("given", {}).get("Appliance") == "head" and d.get("relations", {}).get("part") == letter
+             and d.get("relations", {}).get("appliance", "").partition(":")[2] == mast]
+    assert heads, f"{mast}: no head {letter}"
+    got = {d.get("derived", {}).get("position") for d in heads}
+    assert got == {None}, f"{mast} head {letter}: the heads derive position {got!r}"
 
 
 def _desk_lever(context, name: str) -> dict:
@@ -467,12 +478,12 @@ def mast_device(context, name):
 
 @given('train order mast "{name}" has a head on face "{face}"')
 def face_head(context, name, face):
-    """A head device whose IND wire reaches the mast's face pin: relations.mast and relations.face as the importer
-    writes them (the owner, 2026-11-08)."""
+    """A head device whose IND wire reaches the mast's face pin: relations.appliance the board and relations.part the
+    face, as the importer writes them (the owner, 2026-11-08; #160)."""
     mast_device(context, name)
     ixn = _holder(context, name)
     _interlocking(context, ixn)["devices"].append({"given": {"Appliance": "head", "Style": "UQ"},
-                                                   "relations": {"mast": f"{ixn}:{name}", "face": face}})
+                                                   "relations": {"appliance": f"{ixn}:{name}", "part": face}})
 
 
 @given('train order mast "{name}" has a lever on face "{face}" wiring "{inputs}"')
@@ -482,7 +493,7 @@ def face_lever(context, name, face, inputs):
     mast_device(context, name)
     ixn = _holder(context, name)
     _interlocking(context, ixn)["devices"].append({"given": {"Appliance": "lever", "Style": "train_order"},
-                                                   "relations": {"mast": f"{ixn}:{name}", "face": face,
+                                                   "relations": {"appliance": f"{ixn}:{name}", "part": face,
                                                                  "bindings": {w: _binding(f"Field/0x20/A{i}", "input") for i, w in enumerate(_inputs(inputs))}}})
 
 
@@ -497,14 +508,13 @@ def signal_mast_device(context, name):
 
 @given('field mast "{mast}" has these heads:')
 def heads(context, mast):
-    """Anonymous head devices on the field mast device's position pins (issue #80): ``Position`` the pin the head's IND
-    wire reaches, ``Style`` its model; the facts as the importer writes them, ``relations.mast`` and
-    ``relations.position``."""
+    """Anonymous head devices of the mast (issue #80, #160): ``Head`` the head letter, ``Style`` its model; the facts as
+    the importer writes them, ``relations.appliance`` and ``relations.part``."""
     signal_mast_device(context, mast)
     ixn = _holder(context, mast)
     for row in context.table:
         _interlocking(context, ixn)["devices"].append({"given": {"Appliance": "head", "Style": row["Style"].strip()},
-                                                       "relations": {"mast": f"{ixn}:{mast}", "position": row["Position"].strip()}})
+                                                       "relations": {"appliance": f"{ixn}:{mast}", "part": row["Head"].strip()}})
 
 
 # ------------------------------------------------------------------- what works a switch or derail (the owner, 2026-11-09)
@@ -710,7 +720,7 @@ def mast_binds(context, name, ixn, pins, route):
 def head_binds(context, face, name, pin, route):
     ixn = _holder(context, name)
     heads = [d for d in _interlocking(context, ixn).get("devices", [])
-             if d["given"].get("Appliance") == "head" and d.get("relations", {}).get("mast") == f"{ixn}:{name}" and d["relations"].get("face") == face]
+             if d["given"].get("Appliance") == "head" and d.get("relations", {}).get("appliance") == f"{ixn}:{name}" and d["relations"].get("part") == face]
     assert len(heads) == 1, f"{name} face {face}: {len(heads)} heads"
     heads[0]["relations"].setdefault("bindings", {})[pin] = _binding(route, "output")
 
@@ -1126,3 +1136,33 @@ def device_binds(context, device, ixn, verb, pin, route):
     direction = {"drives": "output", "reads": "input"}[verb]
     dev = next(d for d in _interlocking(context, ixn).get("devices", []) if d["given"].get("Name") == device)
     dev.setdefault("relations", {}).setdefault("bindings", {})[pin] = _binding(route, direction)
+
+
+@given('the second device "{device}" of interlocking "{ixn}" {verb} "{pin}" through "{route}"')
+def second_device_binds(context, device, ixn, verb, pin, route):
+    """The same, for the second device of that Name (two fascia levers of one switch)."""
+    direction = {"drives": "output", "reads": "input"}[verb]
+    dev = [d for d in _interlocking(context, ixn).get("devices", []) if d["given"].get("Name") == device][1]
+    dev.setdefault("relations", {}).setdefault("bindings", {})[pin] = _binding(route, direction)
+
+
+@given('head "{letter}" of "{mast}" has a {kind} encoder that drives "{pins}" through "{route}"')
+def encoder(context, letter, mast, kind, pins, route):
+    """An encoder's row (#160), in its interlocking's encoders: its Kind, the head it serves (relations.appliance and
+    relations.part), and an output binding for each pin, on the driver pins ``<route>/<pin>``."""
+    ixn = _holder(context, mast)
+    _interlocking(context, ixn).setdefault("encoders", []).append(
+        {"given": {"Kind": kind}, "relations": {"appliance": f"{ixn}:{mast}", "part": letter,
+                                                "bindings": {p.strip(): _binding(f"{route}/{p.strip()}", "output") for p in pins.split(",")}}})
+
+
+@given('the desk lever "{device}" for interlocking "{ixn}" {verb} "{pin}" through "{route}"')
+def desk_device_binds(context, device, ixn, verb, pin, route):
+    """A desk device serving an appliance of ``ixn`` (relations.interlocking), its pin bound as ``device_binds`` does."""
+    direction = {"drives": "output", "reads": "input"}[verb]
+    devices = _model(context).setdefault("officeUnits", {}).setdefault("Desk", {}).setdefault("devices", [])
+    dev = next((d for d in devices if d["given"].get("Name") == device), None)
+    if dev is None:
+        dev = {"given": {"Appliance": "lever", "Style": "switch", "Name": device}, "relations": {"interlocking": ixn}}
+        devices.append(dev)
+    dev["relations"].setdefault("bindings", {})[pin] = _binding(route, direction)

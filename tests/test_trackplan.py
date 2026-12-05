@@ -801,11 +801,11 @@ X1   | Driver-I2C-MAX7311            | IODRIVER | IC=MAX7311 Address=0x20
         self.assertEqual(diags(sm, "train_order.", "head.", "lever."), [])
         devs = self.by_ref(sm, ix)
         self.assertEqual(devs["DM1"], {"given": {"Appliance": "train_order_mast", "Name": "Gilroy"}, "derived": {"serves": "X:Gilroy"}})
-        self.assertEqual(devs["HE"]["relations"], {"mast": "X:Gilroy", "face": "E"})
-        self.assertEqual(devs["HW"]["relations"], {"mast": "X:Gilroy", "face": "W"})
-        self.assertEqual(devs["LE"]["relations"], {"mast": "X:Gilroy", "face": "E", "bindings": {"SLOW": {"route": "Alpha/0x20/A1", "sense": "high"},
+        self.assertEqual(devs["HE"]["relations"], {"appliance": "X:Gilroy", "part": "E"})
+        self.assertEqual(devs["HW"]["relations"], {"appliance": "X:Gilroy", "part": "W"})
+        self.assertEqual(devs["LE"]["relations"], {"appliance": "X:Gilroy", "part": "E", "bindings": {"SLOW": {"route": "Alpha/0x20/A1", "sense": "high"},
                                                                                        "STOP": {"route": "Alpha/0x20/A0", "sense": "high"}}})
-        self.assertEqual(devs["LW"]["relations"], {"mast": "X:Gilroy", "face": "W", "bindings": {"STOP": {"route": "Alpha/0x20/A2", "sense": "high"}}})
+        self.assertEqual(devs["LW"]["relations"], {"appliance": "X:Gilroy", "part": "W", "bindings": {"STOP": {"route": "Alpha/0x20/A2", "sense": "high"}}})
         self.assertEqual({r: d["derived"] for r, d in devs.items() if r != "X1"}, {r: {"serves": "X:Gilroy"} for r in ("DM1", "HE", "HW", "LE", "LW")})
         self.assertEqual(layout_model.errors(emit.emit(sm)), [])
 

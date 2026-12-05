@@ -125,3 +125,18 @@ Feature: A device is on the side of the processor its bindings reach
       | m   | DS.M X1.P0 |
     When the drawing is imported
     Then the device "DS" is a device of interlocking "Y"
+
+  Scenario: a desk selector's knob colour encoder is the desk's, serving the selector
+    Given these symbols too:
+      | Ref | Symbol                        | Role    | Appliance | Kind | Name    | Pin.APP    | Pin.R  | Pin.G  | Pin.B  |
+      | SEL | Railroad-Office:PanelSelector | DEVICE  | selector  |      | Arrival |            |        |        |        |
+      | EK  | Railroad-Field:Encoder-RGB    | ENCODER |           | RGB  |         | indication | binary | binary | binary |
+    And these nets:
+      | Net | Pins                    |
+      | v   | SEL.VALUE XD.P0         |
+      | c   | SEL.COLOR EK.APP        |
+      | r   | EK.~{R}[input] XD.P1#2  |
+    When the drawing is imported
+    Then the encoder "EK" is an encoder of office unit "Desk"
+    And the encoder "EK" serves "X:Arrival" as a whole
+    And the encoder "EK" binds "R" to "Dsk/0x50/P1" on driver pin 2, output, asserted low

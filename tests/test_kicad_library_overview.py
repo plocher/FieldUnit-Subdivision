@@ -844,6 +844,8 @@ class LintMessagesTests(unittest.TestCase):
                     "units": {1: ["A1", "A2", "IOBus"]}, "locked": False, "value_autoplace": False}
         self.assertEqual(lint_symbol("L", "Servo", board("position", Kind="SERVO", min_us="", max_us="")), [])
         self.assertEqual(lint_symbol("L", "PWM", board("level", Kind="PWM", frequency_hz="")), [])
+        self.assertEqual(lint_symbol("L", "Mixedcase", board("position", Kind="Servo", min_us="", max_us="")),
+                         [("warning", "L:Mixedcase: Kind 'Servo' is read as SERVO; the library writes it SERVO")])
         self.assertEqual(lint_symbol("L", "Bare", board("level")),
                          [("error", "L:Bare: a PCA9685 states which board it is in Kind, one of SERVO, PWM; this has none")])
         self.assertEqual(lint_symbol("L", "Led", board("level", Kind="LED")),

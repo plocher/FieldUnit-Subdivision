@@ -8,6 +8,8 @@ faked, without kicad-cli or the Railroad repository.
 """
 from __future__ import annotations
 
+import collections
+
 import unittest
 
 from tools import layout_model
@@ -448,16 +450,52 @@ class SPCoastRelationTable(unittest.TestCase):
         self.assertEqual([r for d in masts if d["derived"]["serves"] == "Gilroy:778NC" for r in d.get("relations", {}).get("bindings", {}).items()],
                          [("A", {"route": "Gilroy/SIGNALMAST.778NC/IND", "pinNumber": 1})])   # the mast device's pin is its head letter since the anonymous-head step (#80); passive, so no direction, and of kind indication, so no sense (schema 3.5.0)
 
-    def test_a_head_device_states_its_mast_and_its_position_and_serves_it(self):
-        """#80: every head states the mast device and the position pin (A, B, C) its IND reaches, no Name and no Head
-        letter, and presents the words of its Style's head model row (TypeD, H2 and UQ3 are placed, Railroad 0b39d49)."""
+    def test_a_head_device_states_its_mast_and_its_head_letter_and_serves_it(self):
+        """#80, #160: every head states the appliance it is a part of and the part, the head letter the pin its IND
+        reaches names (or the face of a train order board), no Name and no Head letter; it derives its position, and
+        presents the words of its Style's head model row (TypeD, H2 and UQ3 are placed, Railroad 0b39d49)."""
         heads = [d for ix in self.model["interlockings"].values() for d in ix["devices"] if d["given"]["Appliance"] == "head"]
         self.assertEqual(len(heads), 60)                              # Railroad eef8217: 58 masts' heads plus the two dwarfs' (56 at 9fcf779, 47 at 5715653)
-        self.assertEqual([d for d in heads if d["relations"].get("mast") != d["derived"].get("serves") or "Name" in d["given"] or "Head" in d["given"]], [])
-        self.assertEqual({d["relations"].get("position") for d in heads if "face" not in d["relations"]}, {"A", "B", "C"})   # Gilroy's board heads are on faces
+        self.assertEqual([d for d in heads if d["relations"].get("appliance") != d["derived"].get("serves") or not d["relations"].get("part")
+                          or "Name" in d["given"] or "Head" in d["given"]], [])
+        signal = [d for d in heads if "position" in d["derived"]]
+        self.assertEqual(len(signal), 58)                             # Gilroy's two board heads are on faces, E and W
+        self.assertEqual({d["derived"]["position"] for d in signal}, {"A", "B", "C"})
+        self.assertEqual({d["relations"]["part"] for d in signal}, set("ABCDEFG"))   # 774NC's pin A is head C, 840NG's head G
+        gcal = self.model["interlockings"]["GCaltrain"]
+        self.assertEqual([(d["relations"]["part"], d["derived"]["position"]) for d in gcal["devices"] if d["given"]["Appliance"] == "head" and d["derived"].get("serves") == "GCaltrain:774NC"], [("C", "A")])
         self.assertEqual({d["given"]["Style"] for d in heads}, {"TypeD", "H2", "UQ3"})
-        self.assertEqual([d for d in heads if "position" in d["relations"] and "presents" not in d["derived"]], [])   # a face's head presents through its lever
-        self.assertEqual(self.sm.report.by_code("head.mast") + self.sm.report.by_code("head.masts") + self.sm.report.by_code("head.model"), [])
+        self.assertEqual([d for d in signal if "presents" not in d["derived"]], [])   # a face's head presents through its lever
+        self.assertEqual(self.sm.report.by_code("head.mast") + self.sm.report.by_code("head.masts") + self.sm.report.by_code("head.model")
+                         + self.sm.report.by_code("head.part"), [])
+
+    def test_every_encoder_is_a_row_beside_the_device_it_serves_with_its_bindings(self):
+        """#160: 61 encoders in the corpus, each a row in its unit's encoders with the identity of the device its APP
+        reaches and one binding for each hardware pin. Sargent's semaphore 836SB has two, an RGB lamp and a SERVO arm;
+        Gilroy's pixel chain states each lamp's address; Watsonville's knob colours are the desk's, serving the
+        selectors."""
+        encoders = [(u, e) for units in ("interlockings", "officeUnits") for u, x in self.model[units].items() for e in x.get("encoders", [])]
+        self.assertEqual(collections.Counter(e["given"]["Kind"] for _, e in encoders), {"3MUX2A": 44, "PIXEL_RGB": 7, "RYG": 5, "RGB": 4, "SERVO": 1})
+        self.assertEqual([e for _, e in encoders if not e["relations"].get("appliance") or e["derived"].get("serves") != e["relations"]["appliance"]
+                          or not e["relations"].get("bindings")], [])
+        self.assertEqual(sorted(e["relations"]["appliance"] for u, e in encoders if u == "SouthCTC"), ["Watsonville:Arrival", "Watsonville:Departure"])
+        sargent = self.model["interlockings"]["Sargent"]["encoders"]
+        self.assertEqual(sorted(e["given"]["Kind"] for e in sargent if e["relations"]["appliance"] == "Sargent:836SB"), ["RGB", "SERVO"])
+        (servo,) = [e for e in sargent if e["given"]["Kind"] == "SERVO"]
+        self.assertEqual(servo["relations"], {"appliance": "Sargent:836SB", "part": "B",
+                                              "bindings": {"ARM": {"route": "Sargent/0x27/A2", "pinNumber": 2, "direction": "output"}}})
+        ryg = [e for e in sargent if e["relations"]["appliance"] == "Sargent:834NA"]
+        self.assertEqual([e["relations"]["bindings"]["R"] for e in ryg], [{"route": "Sargent/0x26/B1", "pinNumber": 9, "direction": "output", "sense": "low"}])
+        chain = sorted((e["relations"]["bindings"]["CHAIN"]["chainAddress"], e["relations"]["appliance"], e["relations"]["part"])
+                       for e in self.model["interlockings"]["Gilroy"]["encoders"] if e["given"]["Kind"] == "PIXEL_RGB")
+        self.assertEqual([c[0] for c in chain], [1, 2, 3, 4, 5, 6])
+        self.assertEqual({e["relations"]["bindings"]["CHAIN"]["route"] for e in self.model["interlockings"]["Gilroy"]["encoders"]}, {"Gilroy/D2/D"})
+        pixels = [e["relations"]["bindings"]["CHAIN"] for _, e in encoders if e["given"]["Kind"] == "PIXEL_RGB"]
+        # The pinned corpus predates the library change that types CHAIN input (the owner, 2026-12-04): its CHAIN pins are
+        # passive, junctions, so these bindings state no direction until the corpus is refrozen; then each is an output.
+        self.assertEqual([b for b in pixels if set(b) != {"route", "pinNumber", "chainAddress"}], [])
+        for code in ("encoder.serves", "encoder.serves.two", "encoder.address", "input.sources", "device.output"):
+            self.assertEqual(self.sm.report.by_code(code), [], code)
 
     def test_layout_facts_from_the_railroad_symbol(self):
         self.assertEqual({"name": self.model["layout"]["name"], "given": self.model["layout"]["given"]},

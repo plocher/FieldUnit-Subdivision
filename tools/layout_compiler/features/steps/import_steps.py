@@ -273,8 +273,8 @@ def _device(context, ref: str):
 def on_face(context, kind, ref, face, mast):
     """A head's or a train order lever's IND wire reaches a face pin of the train order mast device (the owner, 2026-11-08)."""
     d = _device(context, ref)
-    assert d.mast == f"{context.interlocking}:{mast}", f"{ref}: its mast is {d.mast!r}, not {mast!r}"
-    assert d.face == face, f"{ref}: its face is {d.face!r}, not {face!r}"
+    assert d.served == f"{context.interlocking}:{mast}", f"{ref}: it serves {d.served!r}, not {mast!r}"
+    assert d.part == face, f"{ref}: its part is {d.part!r}, not the face {face!r}"
 
 
 @then('the lever "{ref}" binds "{pin}" to "{route}"')
@@ -283,14 +283,93 @@ def binds(context, ref, pin, route):
     assert got == route, f"{ref}: {pin} binds {got!r}, not {route!r}"
 
 
-# ----------------------------------------------------------------------- head positions (issue #80)
+# ----------------------------------------------------------------------- a head is a part of its mast (issue #80, #160)
 
-@then('the head "{ref}" is position "{position}" of "{mast}"')
-def position(context, ref, position, mast):
-    """A head's IND wire reaches a position pin of its signal mast device (issue #80; the owner, 2026-11-04)."""
+@then('the head "{ref}" is head "{letter}" of "{mast}"')
+def head_of(context, ref, letter, mast):
+    """A head's IND wire reaches a position pin of its signal mast device, and the head is the letter that pin names
+    (issue #80; ADR 0018 decision 5, approved in #160)."""
     d = _device(context, ref)
-    assert d.mast == f"{context.interlocking}:{mast}", f"{ref}: its mast is {d.mast!r}, not {mast!r}"
-    assert d.position == position, f"{ref}: its position is {d.position!r}, not {position!r}"
+    assert d.served == f"{context.interlocking}:{mast}", f"{ref}: it serves {d.served!r}, not {mast!r}"
+    assert d.part == letter, f"{ref}: it is head {d.part!r}, not {letter!r}"
+
+
+@then('the head "{ref}" names no head of "{mast}"')
+def head_of_none(context, ref, mast):
+    d = _device(context, ref)
+    assert d.served == f"{context.interlocking}:{mast}", f"{ref}: it serves {d.served!r}, not {mast!r}"
+    assert d.part is None, f"{ref}: it is head {d.part!r}"
+
+
+# ----------------------------------------------------------------------- encoders (issue #160)
+
+def _encoders(context, ref: str) -> list[tuple[str, dict]]:
+    """Where the encoder ``ref`` is written, and its row: ``interlocking <name>`` or ``office unit <name>``."""
+    out = [(f"interlocking {n}", emit._device(e)) for n, ix in context.seams.interlockings.items() for e in ix.encoders if e.sym.ref == ref]
+    return out + [(f"office unit {n}", emit._device(e)) for n, ou in context.seams.office_units.items() for e in ou.encoders if e.sym.ref == ref]
+
+
+def _encoder(context, ref: str) -> dict:
+    found = _encoders(context, ref)
+    assert len(found) == 1, f"{ref}: written {len(found)} times"
+    return found[0][1]
+
+
+@then('the encoder "{ref}" is an encoder of {kind} "{name}"')
+def encoder_of(context, ref, kind, name):
+    got = [where for where, _ in _encoders(context, ref)]
+    assert got == [f"{kind} {name}"], f"{ref}: written under {got}, not {kind} {name}"
+
+
+@then('the encoder "{ref}" serves head "{letter}" of "{mast}"')
+def encoder_serves_head(context, ref, letter, mast):
+    rel = _encoder(context, ref).get("relations", {})
+    assert (rel.get("appliance"), rel.get("part")) == (f"{context.interlocking}:{mast}", letter), f"{ref}: serves {rel.get('appliance')!r} part {rel.get('part')!r}"
+
+
+@then('the encoder "{ref}" serves "{appliance}" as a whole')
+def encoder_serves_whole(context, ref, appliance):
+    rel = _encoder(context, ref).get("relations", {})
+    assert (rel.get("appliance"), rel.get("part")) == (appliance, None), f"{ref}: serves {rel.get('appliance')!r} part {rel.get('part')!r}"
+
+
+@then('the encoder "{ref}" is written with {field} "{value}"')
+def encoder_given(context, ref, field, value):
+    got = _encoder(context, ref).get("given", {}).get(field)
+    assert got == value, f"{ref}: {field} is {got!r}, not {value!r}"
+
+
+@then('the encoder "{ref}" binds "{pin}" to "{route}" on driver pin {number}, {direction}, asserted {sense}')
+def encoder_binds(context, ref, pin, route, number, direction, sense):
+    got = _encoder(context, ref)["relations"]["bindings"][pin]
+    want = {"route": route, "pinNumber": int(number), "sense": sense, **({} if direction == "no direction" else {"direction": direction})}
+    assert got == want, f"{ref}.{pin}: {got!r}, not {want!r}"
+
+
+@then('the encoder "{ref}" binds "{pin}" to "{route}" on driver pin {number}, {direction}, with no sense')
+def encoder_binds_no_sense(context, ref, pin, route, number, direction):
+    got = _encoder(context, ref)["relations"]["bindings"][pin]
+    want = {"route": route, "pinNumber": int(number), **({} if direction == "no direction" else {"direction": direction})}
+    assert got == want, f"{ref}.{pin}: {got!r}, not {want!r}"
+
+
+@then('the encoder "{ref}" is lamp {address} of the chain on "{route}"')
+def encoder_chain(context, ref, address, route):
+    got = _encoder(context, ref)["relations"]["bindings"]["CHAIN"]
+    assert got.get("route") == route and got.get("chainAddress") == int(address), f"{ref}: CHAIN {got!r}"
+    assert "sense" not in got and got.get("direction") == "output", f"{ref}: a chain binding is an output and states no sense: {got!r}"
+
+
+@then('the encoder "{ref}" binds nothing')
+def encoder_binds_nothing(context, ref):
+    got = _encoder(context, ref).get("relations", {}).get("bindings")
+    assert not got, f"{ref}: binds {got!r}"
+
+
+@then('no encoder is written for "{ref}"')
+def encoder_not_written(context, ref):
+    got = _encoders(context, ref)
+    assert not got, f"{ref}: written under {[w for w, _ in got]}"
 
 
 # ----------------------------------------------------------------------- encoded drivers (the owner, 2026-11-10)

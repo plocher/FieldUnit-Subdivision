@@ -61,3 +61,22 @@ Feature: Only the interlocking that owns an appliance drives it
     Given device "778NA" of interlocking "X" drives "IOBus" through "Beta/SIGNALMAST.778NA/IOBus"
     When the layout is derived
     Then it is reported as an error on "Beta"
+
+  @device.output
+  Scenario: a head's two encoders, each driven by its own interlocking's processor
+    Given field mast "778NAB" has these heads:
+      | Head | Style |
+      | A    | UQ3   |
+    And head "A" of "778NAB" has a RGB encoder that drives "R, G, B" through "Alpha/0x26"
+    And head "A" of "778NAB" has a SERVO encoder that drives "ARM" through "Alpha/0x27"
+    When the layout is derived
+    Then it is not reported
+
+  @device.output
+  Scenario: a head's encoder driven by another interlocking's processor
+    Given field mast "778NAB" has these heads:
+      | Head | Style |
+      | A    | TypeD |
+    And head "A" of "778NAB" has a RYG encoder that drives "R, Y, G" through "Beta/0x26"
+    When the layout is derived
+    Then it is reported as an error on "Beta"

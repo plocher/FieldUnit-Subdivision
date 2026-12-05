@@ -70,12 +70,15 @@ names every other track pin its wire reaches, so the relation is symmetric):
 - **A mast states its atoms** (ADR 0003 rules 5 to 7; the owner, 2026-11-12): ``given.signal``, the signal number;
   ``relations.facing``, the way it faces; ``given.heads``, the head letters top down, a comma list. The Name is a label
   composed of them, which the KiCad importer decomposes and nothing here reads. The k-th letter is the k-th position,
-  the field mast device's pin A, B, C top down. ``mast.heads`` at error: a head wired beyond the last letter;
+  the field mast device's pin A, B, C top down. ``mast.heads`` at error: a head device names a letter the mast does not
+  state;
   ``mast.letters`` at error: one letter on two masts of one signal facing one way (rule 6). A mast that states no
   atoms is incomplete: it derives no letters and no lever link, and the writer says so (the importer's ``mast.name``).
-- **A head is a position on its mast** (issue #80; the owner, 2026-11-04 and 2026-11-09): a head device has no name;
-  its ``relations.mast`` and ``relations.position`` name the field mast device and the pin, A, B, C top down, its IND
-  wire reaches; it derives ``letter``, the mast's letter for that pin. Its Style is its model, the index into the head
+- **A head is a part of its mast** (issue #80; ADR 0018 decisions 1, 2 and 5, approved in issue #160): a head device
+  has no name; its ``relations.appliance`` and ``relations.part`` name the mast and the head letter (``778NAB``, ``A``);
+  it derives ``position``, the pin A, B, C top down that the letter's place in the mast's stated letters gives. An
+  encoder (``given.Role`` ``ENCODER``) is a row of its own with the same identity and its own ``relations.bindings``;
+  any number of encoders may serve one head, each a consumer of its head word. Its Style is its model, the index into the head
   model table (``reference.head_model``): the head derives ``presents``, the table's head words; a Style with no row is
   ``head.model`` at missing. The mast derives ``positions``, keyed by pin, each with its ``letter`` and the words it
   ``presents`` (what any head on it presents), and ``demand`` from an explicit ``Indications`` list until #62
@@ -97,7 +100,7 @@ names every other track pin its wire reaches, so the relation is symmetric):
   fascia control is local. The trackplan symbol has no pins, Style ``single`` or ``double`` as drawn. Its faces are
   the pins of the field mast device (Appliance ``train_order_mast``) that serves it by Name: a head device or a train
   order lever (Appliance ``lever``, Style ``train_order``) whose IND wire reaches a face pin is that face's
-  (``relations.mast`` and ``relations.face``), so a face exists when something is wired to its pin. A double board's
+  (``relations.appliance`` the board, ``relations.part`` the face), so a face exists when something is wired to its pin. A double board's
   face pins name directions, N or W and S or E (ADR 0003 D1, ``grammar.direction_of``); a single board's one face
   takes the direction the glyph is turned to on the sheet, ``relations.facing``. The board derives ``faces``, each
   with ``direction`` and ``indications``, the words it can show: CLEAR, which nothing asserted shows, and the word of
@@ -768,16 +771,14 @@ class _Plan:
             letters = head_letters(a)                                                   # the stated atoms, never the Name (the owner, 2026-11-12)
             if not letters:
                 continue
-            wired = sorted({d["relations"]["position"] for d in self.ix.get("devices", [])          # the positions heads are wired to (#80)
-                            if d.get("given", {}).get("Appliance") == "head" and d.get("relations", {}).get("position")
-                            and d["relations"].get("mast") == qualify(name, self.name)})
-            pins = PINS[:len(letters)]                                                  # the k-th letter is the k-th pin, top down (#80)
-            extra = [p for p in wired if p not in pins]
+            named = sorted({d["relations"]["part"] for d in self.ix.get("devices", [])          # the heads its head devices name (#160)
+                            if d.get("given", {}).get("Appliance") == "head" and d.get("relations", {}).get("part")
+                            and d["relations"].get("appliance") == qualify(name, self.name)}, key=sort_key)
+            extra = [p for p in named if p not in letters]
             if extra:
                 self.r.add("mast.heads", f"{self.name}: mast {name} states {len(letters)} head{'s' * (len(letters) > 1)} "
-                           f"({','.join(letters)}), but a head is wired to position{'s' * (len(extra) > 1)} {', '.join(extra)} of its field "
-                           f"mast device, beyond pin {pins[-1]} (ADR 0003 rule 7; a head's position is the mast pin its IND reaches, "
-                           "A, B, C top down, #80)", where)
+                           f"({','.join(letters)}), but a head device names head{'s' * (len(extra) > 1)} {', '.join(extra)} of it "
+                           "(ADR 0003 rule 7; ADR 0018 decision 2: a part the appliance does not state is an error)", where)
             if g.get("signal"):
                 signal = (g["signal"], a.get("relations", {}).get("facing"))               # one signal: the number and the way it faces (rule 5)
                 for letter in letters:
@@ -915,6 +916,7 @@ class _Derivation:
         self.reach()
         self.jmri_masts()
         self.outputs()
+        self.inputs()
         if "provenance" in self.m:
             self.m["provenance"]["rules"] = RULES
 
@@ -1237,9 +1239,10 @@ class _Derivation:
     # ------------------------------------------------------------------------------------------- devices
 
     def devices(self) -> None:
-        """A device serves the appliance its ``Name`` names in its scope, a head device or a train order lever the mast
-        device its IND wire reaches (``relations.mast``; the face, ``relations.face``, derives in ``train_orders``: the
-        owner, 2026-11-03, 2026-11-08); a
+        """A device serves the appliance its ``Name`` names in its scope; a part device (a head, a train order lever) and
+        an encoder serve the appliance their ``relations.appliance`` names, the part in ``relations.part`` (ADR 0018
+        decision 1, approved in issue #160; what the part is derives in ``positions`` and ``train_orders``), and so does
+        each row of a unit's ``encoders`` (the device it encodes for is that part's); a
         lamp consumes the tokens of its ``Indication`` expression, resolved in its scope (``lamp``). A lever's scope is
         its column's interlocking, else its own ``relations.interlocking``. A model board lamp (Appliance ``lamp``, Style
         ``board``) never uses a column: its scope is its own ``relations.interlocking``, the panel sheet it is drawn on
@@ -1250,8 +1253,8 @@ class _Derivation:
             for i, dev in enumerate(ix.get("devices", [])):
                 g = dev.get("given", {})
                 derived: dict[str, Any] = {}
-                if g.get("Appliance") == "head" or (g.get("Appliance") == "lever" and "train_order" in styles(g)):
-                    derived["serves"] = dev.get("relations", {}).get("mast")     # the mast device its IND wire reaches (the owner, 2026-11-03, 2026-11-08)
+                if _part_device(g):
+                    derived["serves"] = dev.get("relations", {}).get("appliance")    # the appliance it is a part device of (#160)
                 elif g.get("Name"):
                     derived["serves"] = qualify(g["Name"], name)
                 else:
@@ -1277,6 +1280,10 @@ class _Derivation:
                     if g.get("Name") and scope and not self._code_lever(g):
                         derived["serves"] = qualify(g["Name"], scope)
                 _set_derived(dev, derived)
+        for units in ("interlockings", "officeUnits"):
+            for unit in self.m.get(units, {}).values():
+                for enc in unit.get("encoders", []):
+                    _set_derived(enc, {"serves": enc.get("relations", {}).get("appliance")})
 
     def lamp(self, g: dict[str, str], scope: Optional[str], where: str) -> dict[str, Any]:
         """A desk lamp's ``indications`` (the tokens it consumes, qualified in its scope) and ``expression`` (its
@@ -1596,9 +1603,10 @@ class _Derivation:
     # --------------------------------------------------------------------------------------------- heads
 
     def positions(self) -> None:
-        """A head is a position on its mast (issue #80; the owner, 2026-11-04 and 2026-11-09): a head device's
-        ``relations.mast`` and ``relations.position`` name the field mast device and the pin (A, B, C top down) its IND
-        wire reaches. Its Style is its model: ``derived.presents`` is the head words of its model table,
+        """A head is a part of its mast (ADR 0018 decisions 1, 2 and 5, approved in issue #160): a head device's
+        ``relations.appliance`` and ``relations.part`` name the mast and the head letter. Its position top down is
+        derived from the order of the letters the mast states (``given.heads``): the k-th letter is pin k, A, B, C,
+        written as the head's ``derived.position``; a letter the mast does not state is ``mast.heads``. Its Style is its model: ``derived.presents`` is the head words of its model table,
         ``reference.head_model`` (the keys); a Style with no row is ``head.model`` at missing, what it presents unknown,
         never guessed. Any number of heads may share a pin (a fascia repeater of a mast hidden from the aisle, a head
         upgrade with both in service): the position presents what any of them presents, and two heads on one pin with
@@ -1607,7 +1615,7 @@ class _Derivation:
         the words it must show: an explicit ``Indications`` list, the settled exception, until the demand derivation lands
         with #62 (a mast that states none derives no demand and nothing is reported for it). ``positions`` is keyed by
         the pin (the owner, 2026-11-12): the mast's stated head letters give pins A, B, C their ``letter``, and the heads
-        wired give each pin what it ``presents``; a head derives its pin's ``letter`` too. The pin is the physical fact
+        that name a letter give its pin what it ``presents``. The pin is the physical fact
         every seam already uses (the device's wiring, a driver's key), the letter the railroad's name; keying by the
         letter would let A mean pin A on one mast and head A on another, which is the reading this retires. A mast no field mast
         device serves, or whose device has no head wired, is ``mast.device`` at missing. The match, demand ⊆ presents: on
@@ -1615,8 +1623,8 @@ class _Derivation:
         present is ``mast.presents`` at info (what the head does with it is its table's indication filter, never an
         error); a mast with several positions shows its indication through the policy table, ``reference.policy``, resolved
         per position as ``shows`` (mast indication -> head word) where the rulebook has a row for the head count; none is
-        seeded yet, so nothing is written or reported for it. A head on a train order mast's face (``relations.face``) is the
-        board's (``train_orders``), not read here."""
+        seeded yet, so nothing is written or reported for it. A head on a train order board's face (its
+        ``relations.appliance`` a train order board) is the board's (``train_orders``), not read here."""
         user = self.ref.get("headModels")
         for name, ix in self.m.get("interlockings", {}).items():
             served: dict[str, list[str]] = defaultdict(list)                        # mast -> its field mast device rows
@@ -1629,15 +1637,19 @@ class _Derivation:
                 mast, where = serves.partition(":")[2], f"interlockings/{name}/devices/{i}"
                 if g.get("Appliance") == "mast":
                     served[mast].append(where)
-                elif g.get("Appliance") == "head" and rel.get("position") and not rel.get("face"):
+                elif g.get("Appliance") == "head" and rel.get("part") and not _train_order(ix.get("appliances", {}).get(mast, {})):
                     words = reference.presents(g.get("Style"), user)
                     if words is None:
-                        self.r.add("head.model", f"{name}: the head at position {rel['position']} of {mast} is Style {g.get('Style')!r}, which "
+                        self.r.add("head.model", f"{name}: head {rel['part']} of {mast} is Style {g.get('Style')!r}, which "
                                    f"names no head model table row ({', '.join(sorted(reference.HEAD_MODELS, key=sort_key))}); "
                                    "what it presents is not known", where)
                     else:
                         _set_derived(dev, {**dev.get("derived", {}), "presents": words})
-                    on[(mast, rel["position"])].append((i, dev))
+                    letters = head_letters(ix.get("appliances", {}).get(mast, {}))
+                    if rel["part"] in letters:                                      # else mast.heads, or the mast states no letters
+                        pin = PINS[letters.index(rel["part"])]                      # the k-th stated letter is pin k, top down
+                        _set_derived(dev, {**dev.get("derived", {}), "position": pin})
+                        on[(mast, pin)].append((i, dev))
             presented: dict[str, dict[str, list[str]]] = defaultdict(dict)          # mast -> position -> the words it presents
             for (mast, pos), heads in sorted(on.items(), key=lambda kv: (sort_key(kv[0][0]), sort_key(kv[0][1]))):
                 union: list[str] = []
@@ -1663,10 +1675,6 @@ class _Derivation:
                 shows = self.rd.shows(len(pins)) or [None] * len(pins)          # the policy row for this head count, if any
                 positions = {pin: _clean({"letter": letters.get(pin), "presents": presents.get(pin), "shows": shows[k]})
                              for k, pin in enumerate(pins)}
-                for (m, pin), heads in on.items():                                      # a head derives its mast's letter for its pin
-                    if m == mast:
-                        for _, d in heads:
-                            _set_derived(d, {**d.get("derived", {}), "letter": letters.get(pin)})
                 demand = [w.strip() for w in a.get("given", {}).get("Indications", "").split(",") if w.strip()]
                 _set_derived(a, {**a.get("derived", {}), "positions": positions, "demand": demand})
                 if mast not in served:
@@ -1691,8 +1699,8 @@ class _Derivation:
         is ``train_order.station`` at missing: the station is a fact not yet drawn, not a contradiction.
 
         Its faces are the pins of the field mast device (Appliance ``train_order_mast``) that serves it by Name (the
-        owner, 2026-11-08): a head device or a train order lever whose IND wire reaches a face pin states
-        ``relations.face``, so the faces are the pins something is wired to. A double board's face pins name
+        owner, 2026-11-08): a head device or a train order lever whose IND wire reaches a face pin is a part device of
+        the board, ``relations.part`` the face (issue #160), so the faces are the pins something is wired to. A double board's face pins name
         directions (ADR 0003 D1); a single board's one face takes ``relations.facing``, the way its glyph is turned.
         Each face derives ``direction`` and ``indications``, the words it can show: CLEAR, which nothing asserted
         shows, and the word of each input its lever binds, with the ranked ``inputs`` and the ``rest`` word (the ``trainOrderInputs`` row the layout's Rulebook selects, resolved by ``reference_data``; the board's ``Rest`` and ``Shows.<input>`` override it). A board no device
@@ -1711,8 +1719,8 @@ class _Derivation:
                 board = serves.partition(":")[2]
                 if g.get("Appliance") == "train_order_mast":
                     masts[board].append(i)
-                elif rel.get("face") and g.get("Appliance") in ("head", "lever"):
-                    on_face[(board, rel["face"])][g["Appliance"]].append(i)
+                elif rel.get("part") and g.get("Appliance") in ("head", "lever") and _train_order(ix.get("appliances", {}).get(board, {})):
+                    on_face[(board, rel["part"])][g["Appliance"]].append(i)
             for n, a in ix.get("appliances", {}).items():
                 if not _train_order(a):
                     continue
@@ -1838,10 +1846,13 @@ class _Derivation:
                             continue
                         hit = reached.setdefault(f"{parts[0]}/{parts[1]}", {"mast": None, "positions": set()})
                         if g.get("Appliance") == "head":
-                            hit["mast"] = rel.get("mast")
-                            for k in ("face", "position"):                   # a face's head, or a position's (#80)
-                                if rel.get(k):
-                                    hit["positions"].add(rel[k])
+                            hit["mast"] = rel.get("appliance")
+                            pos = dev.get("derived", {}).get("position")      # a signal head's pin (#80), or a face's head: its face (#160)
+                            board = (rel.get("appliance") or "").partition(":")
+                            if pos is None and _train_order(self.m.get("interlockings", {}).get(board[0], {}).get("appliances", {}).get(board[2], {})):
+                                pos = rel.get("part")
+                            if pos:
+                                hit["positions"].add(pos)
                         else:
                             hit["mast"] = dev.get("derived", {}).get("serves")
                             hit["positions"].add(pin)
@@ -1883,8 +1894,8 @@ class _Derivation:
         lock, a head, a lamp) and whose processor does not run that interlocking (``relations.processor``) is
         ``device.output`` at error. A binding the logic reads (a demand: a lever, a key, any sensor; an appliance's own
         point detection or occupancy) is never this error, wherever it is bound, and one that states no direction is
-        not judged. A desk device's outputs are the desk's lamps. A binding through a CMRInet Node reaches the one
-        processor that anchors its line (ADR 0017 §4)."""
+        not judged. A desk device's outputs are the desk's lamps. An encoder's bindings (schema 3.6.0) are judged as a
+        device's. A binding through a CMRInet Node reaches the one processor that anchors its line (ADR 0017 §4)."""
         layout = self.m.get("layout", {})
         anchors = {t: tr.get("relations", {}).get("anchors") or [] for t, tr in layout.get("transports", {}).items()}
 
@@ -1898,7 +1909,8 @@ class _Derivation:
             runs = ix.get("relations", {}).get("processor")
             if not runs:
                 continue
-            for i, dev in enumerate(ix.get("devices", [])):
+            for where, dev in [(f"interlockings/{b}/devices/{i}", d) for i, d in enumerate(ix.get("devices", []))] + \
+                              [(f"interlockings/{b}/encoders/{i}", e) for i, e in enumerate(ix.get("encoders", []))]:
                 g, rel = dev.get("given", {}), dev.get("relations", {})
                 wrong: dict[str, list[str]] = defaultdict(list)
                 for pin, value in sorted(rel.get("bindings", {}).items()):
@@ -1907,10 +1919,37 @@ class _Derivation:
                         if binding.get("direction") == "output" and p and p != runs:
                             wrong[p].append(pin)
                 for p, ps in sorted(wrong.items()):
-                    self.r.add("device.output", f"{g.get('Appliance')} device {g.get('Name') or rel.get('mast') or ''}: its output "
+                    what = f"{g['Appliance']} device" if g.get("Appliance") else f"{g.get('Kind', '')} encoder"
+                    self.r.add("device.output", f"{what} {g.get('Name') or rel.get('appliance') or ''}{'.' + rel['part'] if rel.get('part') else ''}: its output "
                                f"{', '.join(ps)} is driven by processor {p}, but {b}'s vital logic runs on {runs}; only the logic of the "
-                               "interlocking that owns an appliance drives it", f"interlockings/{b}/devices/{i}",
+                               "interlocking that owns an appliance drives it", where,
                                (f"interlockings/{b}", f"layout/processors/{p}"))
+
+    # -------------------------------------------------------------------------------------------- inputs
+
+    def inputs(self) -> None:
+        """An output may have any number of consumers; an input has exactly one source (ADR 0018 decision 3, approved
+        in issue #160). A binding whose direction is ``input`` (the logic reads it: a lever, a key, a sensor) is a
+        source of its function for the appliance and part its device serves, from its origin: a desk device's is a
+        control, a field device's a local demand (§5.2: a dual-control switch's desk lever and fascia lever are two
+        origins). Two devices that are sources of one (appliance, part, function, origin) are ``input.sources`` at
+        error. The function is the device pin bound. A device that serves no appliance (a code lever serves its
+        column's station) is not counted; neither is a binding that states no direction."""
+        sources: dict[tuple[str, str, str, str], list[str]] = defaultdict(list)
+        for origin, units in (("local", "interlockings"), ("control", "officeUnits")):
+            for u, unit in self.m.get(units, {}).items():
+                for i, dev in enumerate(unit.get("devices", [])):
+                    rel, serves = dev.get("relations", {}), dev.get("derived", {}).get("serves")
+                    if not serves:
+                        continue
+                    for pin, value in sorted(rel.get("bindings", {}).items()):
+                        if any(b.get("direction") == "input" for b in bound(value)):
+                            sources[(serves, rel.get("part") or "", pin, origin)].append(f"{units}/{u}/devices/{i}")
+        for (serves, part, pin, origin), paths in sorted(sources.items()):
+            if len(paths) > 1:
+                self.r.add("input.sources", f"{serves}{'.' + part if part else ''}: input {pin} has {len(paths)} {origin} sources; an input "
+                           "has exactly one source for each part, function and origin (ADR 0018 decision 3)", paths[0], tuple(paths[1:]))
+
 
 PINS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"                   # the field mast device's position pins, top down (#80)
 
@@ -1930,6 +1969,11 @@ def _automatic_mast(appliance: dict[str, Any]) -> bool:
     """A mast that states Kind ``ABSOLUTE`` or ``PERMISSIVE``: automatic, of no control point (ADR 0013 §5)."""
     g = appliance.get("given", {})
     return g.get("Appliance") == "mast" and g.get("Kind") in MAST_KINDS - {"CONTROLLED"}
+
+
+def _part_device(g: dict[str, Any]) -> bool:
+    """A device identified by the appliance it serves and the part (issue #160): a head, a train order lever."""
+    return g.get("Appliance") == "head" or (g.get("Appliance") == "lever" and "train_order" in styles(g))
 
 
 def _train_order(appliance: dict[str, Any]) -> bool:
