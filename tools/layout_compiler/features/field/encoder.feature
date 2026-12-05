@@ -2,7 +2,7 @@ Feature: An encoder is a row of its own beside the head it serves
   An encoder is a logic block. It turns the head word its APP is handed into pin behaviour: three lamps, an RGB lamp, a 3:2 multiplexer, a servo arm, a pixel on a chain. (issue #160)
   Its row is in its unit's encoders, beside the devices. It states its Kind and settings, and the identity of the device whose APP its APP is wired to: the mast and the head letter.
   Each hardware pin wired to a driver pin is a binding, in the form a device binding has: route, driver pin number, direction from the encoder pin's type, sense on a boolean pin.
-  A pixel encoder's CHAIN is a passive pin on the chain. Its binding names the GPIO pixel pin the chain reaches and the lamp's Address on that chain. It is an output, because a pixel chain is only driven, and it has no sense.
+  A pixel encoder's CHAIN is a passive pin on the chain. Its binding names the GPIO pixel pin the chain reaches and the lamp's Address on that chain, with no sense. The library types CHAIN input, the lamps take in what the GPIO pin puts out, so the binding is an output.
   A head word is an output: a head may have any number of encoders, each a consumer.
 
   Background:
@@ -100,7 +100,7 @@ Feature: An encoder is a row of its own beside the head it serves
       | Net   | Pins                                        |
       | ha    | HA.APP P1A.APP                              |
       | hb    | HB.APP P2B.APP                              |
-      | chain | P1A.CHAIN[passive] P2B.CHAIN[passive] GP.D#1 |
+      | chain | P1A.CHAIN[input] P2B.CHAIN[input] GP.D#1     |
     When the drawing is imported
     Then the encoder "P1A" serves head "A" of "836NAB"
     And the encoder "P1A" is lamp 1 of the chain on "Alpha/D2/D"
@@ -116,7 +116,7 @@ Feature: An encoder is a row of its own beside the head it serves
     And these nets:
       | Net   | Pins                      |
       | ha    | HA.APP PX.APP             |
-      | chain | PX.CHAIN[passive] GP.D#1  |
+      | chain | PX.CHAIN[input] GP.D#1    |
     When the drawing is imported
     Then it is reported as missing on "PX"
 

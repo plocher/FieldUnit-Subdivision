@@ -491,7 +491,9 @@ class SPCoastRelationTable(unittest.TestCase):
         self.assertEqual([c[0] for c in chain], [1, 2, 3, 4, 5, 6])
         self.assertEqual({e["relations"]["bindings"]["CHAIN"]["route"] for e in self.model["interlockings"]["Gilroy"]["encoders"]}, {"Gilroy/D2/D"})
         pixels = [e["relations"]["bindings"]["CHAIN"] for _, e in encoders if e["given"]["Kind"] == "PIXEL_RGB"]
-        self.assertEqual([b for b in pixels if set(b) != {"route", "pinNumber", "chainAddress", "direction"} or b["direction"] != "output"], [])
+        # The pinned corpus predates the library change that types CHAIN input (the owner, 2026-12-04): its CHAIN pins are
+        # passive, junctions, so these bindings state no direction until the corpus is refrozen; then each is an output.
+        self.assertEqual([b for b in pixels if set(b) != {"route", "pinNumber", "chainAddress"}], [])
         for code in ("encoder.serves", "encoder.serves.two", "encoder.address", "input.sources", "device.output"):
             self.assertEqual(self.sm.report.by_code(code), [], code)
 

@@ -206,7 +206,7 @@ worklist's (`docs/review/signal-symbols-worklist.md`, "The chain and its seams",
   `devices` hold the device its `APP` wire reaches: `given` its `Kind` and settings; `relations.appliance` and
   `relations.part` that device's identity; `relations.bindings` one entry for each hardware pin wired to a driver
   pin, in a device binding's form. A pixel encoder's `CHAIN` binding names the GPIO pixel pin the chain reaches and
-  `chainAddress`, the lamp's `Address` on the chain as drawn, with direction `output`. An encoder wired to no device is `encoder.serves` at
+  `chainAddress`, the lamp's `Address` on the chain as drawn; its direction is read from the `CHAIN` pin, typed `input` in the library. An encoder wired to no device is `encoder.serves` at
   missing, to two `encoder.serves.two` at error.
 - The match: a mast's demand is within what its positions present. A mast with no field mast device, or whose device
   has no head wired, is `mast.device` at missing. On a one-position mast a demanded word the position does not present
