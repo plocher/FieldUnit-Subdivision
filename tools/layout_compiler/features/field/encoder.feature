@@ -2,7 +2,7 @@ Feature: An encoder is a row of its own beside the head it serves
   An encoder is a logic block. It turns the head word its APP is handed into pin behaviour: three lamps, an RGB lamp, a 3:2 multiplexer, a servo arm, a pixel on a chain. (issue #160)
   Its row is in its unit's encoders, beside the devices. It states its Kind and settings, and the identity of the device whose APP its APP is wired to: the mast and the head letter.
   Each hardware pin wired to a driver pin is a binding, in the form a device binding has: route, driver pin number, direction from the encoder pin's type, sense on a boolean pin.
-  A pixel encoder's CHAIN is a passive pin on the chain. Its binding names the GPIO pixel pin the chain reaches and the lamp's Address on that chain, with no sense. The library types CHAIN input, the lamps take in what the GPIO pin puts out, so the binding is an output.
+  A pixel encoder's CHAIN is a passive pin on the chain. Its binding names the GPIO pixel pin the chain reaches and the lamp's Address on that chain. The library types CHAIN an input of kind pixel: the lamps take in what the GPIO pin puts out, so the binding is an output, and a pixel pin is not boolean, so it has no sense.
   A head word is an output: a head may have any number of encoders, each a consumer.
 
   Background:
@@ -93,9 +93,9 @@ Feature: An encoder is a row of its own beside the head it serves
 
   Scenario: two pixel lamps on one chain
     Given these symbols too:
-      | Ref | Symbol                           | Role    | Kind      | Address | Pin.APP    |
-      | P1A | Railroad-Field:Encoder-Pixel-RGB | ENCODER | PIXEL_RGB | 1       | indication |
-      | P2B | Railroad-Field:Encoder-Pixel-RGB | ENCODER | PIXEL_RGB | 2       | indication |
+      | Ref | Symbol                           | Role    | Kind      | Address | Pin.APP    | Pin.CHAIN |
+      | P1A | Railroad-Field:Encoder-Pixel-RGB | ENCODER | PIXEL_RGB | 1       | indication | pixel     |
+      | P2B | Railroad-Field:Encoder-Pixel-RGB | ENCODER | PIXEL_RGB | 2       | indication | pixel     |
     And these nets:
       | Net   | Pins                                        |
       | ha    | HA.APP P1A.APP                              |
@@ -111,8 +111,8 @@ Feature: An encoder is a row of its own beside the head it serves
   @encoder.address
   Scenario: a pixel encoder that states no Address
     Given these symbols too:
-      | Ref | Symbol                           | Role    | Kind      | Pin.APP    |
-      | PX  | Railroad-Field:Encoder-Pixel-RGB | ENCODER | PIXEL_RGB | indication |
+      | Ref | Symbol                           | Role    | Kind      | Pin.APP    | Pin.CHAIN |
+      | PX  | Railroad-Field:Encoder-Pixel-RGB | ENCODER | PIXEL_RGB | indication | pixel     |
     And these nets:
       | Net   | Pins                      |
       | ha    | HA.APP PX.APP             |

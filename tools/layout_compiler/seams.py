@@ -1131,7 +1131,7 @@ def _encoders(sm: Seams) -> None:
     and ``chainAddress``, the lamp's ``Address`` on that chain, as drawn. Its direction comes from the pin's type like
     any other: a driver's output connects to a device's input, and the lamps take in what the GPIO pin puts out (the
     owner, 2026-12-04), so the library types ``CHAIN`` input and the binding is an output. A drawing whose ``CHAIN`` is
-    still passive states none. A chain binding has no sense. An INDICATION is an output (ADR 0018 decision 3): a head may have any number of encoders, each a consumer.
+    still passive states none. ``CHAIN`` is of kind ``pixel``, not boolean, so it has no sense. An INDICATION is an output (ADR 0018 decision 3): a head may have any number of encoders, each a consumer.
     An encoder whose ``APP`` reaches no device is ``encoder.serves`` at missing, and is not written: it has no identity;
     one that reaches two devices is ``encoder.serves.two`` at error. A pixel encoder with no ``Address`` is
     ``encoder.address`` at missing."""
@@ -1178,7 +1178,6 @@ def _encoders(sm: Seams) -> None:
                 sense = None if pintype == JUNCTION else _sense(s, pin, inverted)
                 chain = None
                 if base(pin) == "CHAIN":
-                    sense = None                                       # a chain carries colours, not a level
                     chain = s.get("Address") or None
                     if chain is None:
                         sm.report.missing("encoder.address", f"encoder {s.kind}: no Address; its lamp's place on the chain at {hit[1]} is not stated",
