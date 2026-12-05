@@ -1,6 +1,6 @@
 Feature: A PCA9685 states which board it is, and what is wired to it suits that board
   A PCA9685 is built as one of two boards: a servo driver or an LED PWM driver.
-  The symbol states which in its Kind: SERVO, every pin a position, or PWM, every pin a level.
+  The symbol states which in its Kind: SERVO, every pin a position, or PWM, every pin a level. The case of the Kind is not compared.
   The Kind is written to the driver's given beside its IC.
   A servo is a switch's motor M or any pin that takes a position. It needs a SERVO board.
   Anything else on a PCA9685, a lamp or a mast's lamps behind an encoder, needs a PWM board.
@@ -43,6 +43,17 @@ Feature: A PCA9685 states which board it is, and what is wired to it suits that 
       | r   | EN.~{R} SV.A2     |
     When the drawing is imported
     Then it is reported as an error on "SV"
+
+  Scenario: a board's Kind is read whatever its case, and written as drawn
+    Given these symbols too:
+      | Ref | Symbol                                       | Role     | IC      | Kind  | Address | Pin.A1   |
+      | MC  | Railroad-HardwareIO:Driver-I2C-PCA9685-Servo | IODRIVER | PCA9685 | Servo | 0x2A    | position |
+    And these nets:
+      | Net | Pins              |
+      | bus | P1.IOBus MC.IOBus |
+    When the drawing is imported
+    Then nothing is reported on "MC"
+    And the driver "0x2A" on "Alpha" is written with Kind "Servo"
 
   @driver.flavor
   Scenario: a PCA9685 whose Kind names no board

@@ -60,7 +60,7 @@ Per symbol, by Role:
   its units not interchangeable and its Value not autoplaced (the units mesh and show one name).
 - IODRIVER: IC present; Kind only to name a JMRI driver's object class (TURNOUT, SENSOR, SIGNALMAST, LIGHT) or what a
   CMRInet driver is, or which board a chip built as several boards is; IC CMRI requires Kind, one of NODE, IB, OB (owner,
-  2026-10-30); IC PCA9685 requires Kind SERVO, every pin position, or PWM, every pin level (`grammar.DRIVER_FLAVORS`;
+  2026-10-30); IC PCA9685 requires Kind SERVO, every pin position, or PWM, every pin level, in any case, with a warning for a spelling that is not the table's (`grammar.DRIVER_FLAVORS`;
   owner, 2026-12-04, issue #159); `Pin.*` per pin, primary word, electrical type input, output or
   bidirectional; the attachment's address field by bus kind (ADR 0005 S4): `Bit` for a CMRI bit, `Address` for a CMRI node, none for MQTT, `Address` otherwise. Warning (2026-10-18) when a unit's body (its largest
   rectangle) lacks the driver look: stroke 0.3048 solid 128/77/0 with background fill. The looks by
@@ -88,7 +88,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from kicad_services.sch_text import blocks, library_symbols  # noqa: E402
-from tools.layout_model.grammar import DRIVER_FLAVORS, REGIMES  # noqa: E402  (one definition each, shared with the derivation and the importer)
+from tools.layout_model.grammar import DRIVER_FLAVORS, REGIMES, driver_flavor  # noqa: E402  (one definition each, shared with the derivation and the importer)
 
 LIBDIR = Path.home() / "Dropbox/KiCad/Railroad/symbols"
 LIBRARIES = ("Railroad-Trackplan", "Railroad-Office", "Railroad-Field", "Railroad-HardwareIO")
@@ -305,13 +305,16 @@ def lint_symbol(lib: str, name: str, sym: dict, bodies: dict[str, str] | None = 
             err(f"{want} missing on a bus device")
         flavors = DRIVER_FLAVORS.get(props.get("IC", ""))
         if flavors:                                                  # issue #159: which board a PCA9685 is, in Kind (owner, 2026-12-04)
-            cap = flavors.get(props.get("Kind", ""))
-            if cap is None:
+            flavor = driver_flavor(props["IC"], props.get("Kind", ""))   # case is not compared (the owner, 2026-12-04)
+            if flavor is None:
                 err(f"a {props['IC']} states which board it is in Kind, one of {', '.join(flavors)}; this has {props.get('Kind') or 'none'}")
             else:
+                board, cap = flavor
+                if props["Kind"] != board:
+                    warn(f"Kind {props['Kind']!r} is read as {board}; the library writes it {board}")
                 for n, _, _ in function_pins:
                     if pin_caps.get(base(n)) not in (None, cap):
-                        err(f"Pin.{base(n)} = {pin_caps[base(n)]!r}; every pin of a {props['IC']} of Kind {props['Kind']} is {cap}")
+                        err(f"Pin.{base(n)} = {pin_caps[base(n)]!r}; every pin of a {props['IC']} of Kind {board} is {cap}")
     if role == "IODRIVER":
         for unit, rect in sorted((bodies or {}).items()):
             if not all(mark in rect for mark in DRIVER_LOOK):
